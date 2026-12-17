@@ -1,6 +1,6 @@
 # O — ECHO v2: Pattern Detector (sharpened positioning) ★ CURRENT
 
-**Status:** Current locked direction (supersedes N's *positioning*; N's mechanism/specs stand).
+**Status:** Positioning still current; build spec now [`../05-product/echo-mvp/full-scope/`](../05-product/echo-mvp/full-scope/README.md) (Full Scope, Zero Cuts — supersedes locked/).
 **Form factor, in one word: Agent.** — a Forge Rovo agent app. Not a website, not a standalone DB:
 Forge Storage is its internal memory layer; the agent + actions + MCP tools are the product.
 

@@ -1,4 +1,8 @@
-# ECHO — Locked Specification (canonical)
+# ECHO — Locked Specification (cut-down version, SUPERSEDED)
+
+> ⚠️ **Superseded by [`../full-scope/`](../full-scope/README.md) — "Full Scope, Zero Cuts."**
+> Build from full-scope (8 patterns, UI panels, admin config, trend, rich seeder). This folder's
+> §17 cut-plan and 5-pattern rules no longer apply; kept for rationale/history.
 
 > **This folder is the source of truth.** It condenses the locked end-to-end definition
 > (18 sections) into buildable parts. Where earlier Echo drafts (`../01-` … `../04-…`,

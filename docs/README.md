@@ -46,6 +46,7 @@
 | 7. Recall/Reach refinement | **ECHO + Org Memory** — RECALL (recurring, your team) + REACH (new to you, solved elsewhere in org), structural signals only | User push: "analyze chats → help if problem recurs **and** if new." NLP-over-text explicitly rejected; actions-not-words. Two Forge Storage indexes, one engine |
 | 8. Worth-winning stress test | **ECHO v2 (O)** — repositioned as **pattern detector**: Groundhog Day Detector + Org Resolver Network + Sprint Forecast | "Memory" found crowded (Precedent/Decisio 7+, Once Bitten, ContextHeal, Sprint Autopsy) — but cross-sprint patterns/org resolver = 0 found. Rule: never pitch "memory" |
 | 9. **LOCKED spec** | **ECHO locked end-to-end definition (§1–18)** — canonical build blueprint in `05-product/echo-mvp/locked/` | Supersedes draft details: Pattern-3 rule tightened, RESPOND = sprint-boundary forecast, seeder = Day-1 priority, exact storage keys/scopes/actions/MCP/scheduler locked |
+| 10. **FULL SCOPE (current)** | **ECHO — Full Scope, Zero Cuts (§1–24)** in `05-product/echo-mvp/full-scope/` | Replaces all "cut if behind" logic: 8 patterns (window 8), trends, health score, Issue Panel + Project Page + Admin, Confluence retro parsing, config, 12 actions/5 MCP, rich 3-team/8-sprint seeder. Technical files (manifest/APIs) explicitly changeable during build |
 
 > ⚠️ Some competitor/claim details from earlier passes were **secondhand and unverified**
 > (e.g. exact repo names, Devpost gallery contents). Treat them as leads to verify, not facts.
@@ -98,7 +99,16 @@ docs/
 │   │   ├── 02-architecture-and-manifest.md    ← Modules, scopes, query chain
 │   │   └── 03-demo-script.md                  ← 90-second loop + 5-minute video beats
 │   └── echo-mvp/                              ← Product specs (drafts 01–04 superseded-in-detail)
-│       ├── locked/                            ← ★★★ CANONICAL locked spec (§1–18) — build from here
+│       ├── full-scope/                        ← ★★★ CANONICAL now: Full Scope Zero Cuts (§1–24)
+│       │   ├── README.md                      ← Change table vs cut-down spec + contents
+│       │   ├── 01-patterns-and-signals.md     ← §1–4: 8 patterns (window 8), trends, 20 signals
+│       │   ├── 02-architecture-and-flows.md   ← §5–6: system + Flows A–F
+│       │   ├── 03-storage-schema.md           ← §7: snapshot/config/issue-index/resolver-index
+│       │   ├── 04-api-agent-mcp.md            ← §8–10: APIs, 12 actions, SKILL.md, MCP×5
+│       │   ├── 05-ui-confluence-health.md     ← §11–13: Issue Panel/Project/Admin, ADF parser, health
+│       │   ├── 06-scheduler-seeder-manifest.md← §14–18: scanner, seeder+demo, manifest, structure, scopes
+│       │   └── 07-edge-risks-marketplace-pitch.md ← §19–24: edge cases, risks, listing, 60s pitch
+│       ├── locked/                            ← Superseded cut-down spec (§1–18, 5 patterns) — history
 │       │   ├── README.md                      ← Locked index + refinements vs drafts
 │       │   ├── 01-problem-and-patterns.md     ← §1–4 Groundhog Day, signals, 5 exact pattern rules
 │       │   ├── 02-architecture-and-dataflow.md← §5 Scheduler→Snapshot→Storage→Engine→Agent/MCP/Seeder
@@ -123,6 +133,6 @@ docs/
 
 - **Why are we building this at all?** Read `00-problem-statement/` first — the PS gates every idea.
 - **Picking the final idea?** Read `04-decision/` then `03-opportunities/README.md` (current pick: N/ECHO).
-- **Starting to code?** Read `02-platform/` first (hard constraints), then **`05-product/echo-mvp/locked/`** (canonical).
+- **Starting to code?** Read `02-platform/` first (hard constraints), then **`05-product/echo-mvp/full-scope/`** (canonical; technical strings verified/adjusted during build).
 - **Planning the week?** `06-execution/04-echo-build-plan.md`.
 - **Challenging the conclusion?** `04-decision/03-risks-and-open-questions.md` — start there.

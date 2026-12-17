@@ -38,6 +38,14 @@
 - [ ] Verify `rovo:mcp` action exposure syntax (single module) + SKILL.md folder/name rule.
 - [ ] Re-run Innovation search (locked §13 claims "verified Dec 17, 2026") — log dated Devpost/GitHub results; update `appendix/source-notes.md`.
 
+## Full-scope additions (Pass 10 — verify new surfaces)
+- [ ] UI Kit modules: `jira:issuePanel` / `jira:projectPage` / `jira:adminPage` syntax + resolver/resource wiring in current Forge docs.
+- [ ] Confluence REST v2 ADF fetch + table-node parsing approach; `read:confluence-content.all` + `write:jira-work` scope justification/review risk.
+- [ ] Single-key org resolver index (`echo:org:resolver-index`) size growth vs per-team keys — measure with seeded data; split if needed.
+- [ ] Scheduler: reconcile daily logic vs manifest interval; confirm hourly/daily scheduled handler limits + cost.
+- [ ] Reconcile severity thresholds (Flow B vs §13) into one constants file (`utils/constants.ts`) before coding patterns.
+- [ ] Admin config storage (`echo:config:*`) query performance under `storage.query().where(startsWith)`.
+
 ## Evidence hygiene (before quoting anything externally)
 - [ ] Re-verify: 23-min recovery (UC Irvine); 21%/14% (Bloomfire/HBR); $47–50K/dev/yr; $500K–2M/yr docs cost; 28d→3–5d onboarding.
 - [ ] Re-verify previous-winner titles/years (2022–2025) if cited in submission or video.
