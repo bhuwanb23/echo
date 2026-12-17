@@ -58,6 +58,17 @@
     *cross-sprint recurrence + root-cause attribution + corrective action* vs their single-sprint
     risk radar/standup digest. One sentence in submission copy, rehearsed.
 
+## 🆕 ECHO v2 / Recall-Reach risks (Passes 7–8)
+16. **"Memory" is occupied branding.** Decision-memory crowd reported at 7+ (Precedent×4, Decisio…)
+    plus Once Bitten (release), ContextHeal (incident), Sprint Autopsy (retro). *Mitigation (locked):*
+    pitch/demo say **"pattern detection"**, differentiate *actions-not-words* + *across sprints/teams*.
+17. **Adjacency to Sprint Autopsy / ContextHeal** — both plausible judge comparisons. Demo must make the
+    altitude difference obvious in ~10s: 1 sprint AI report / issue fixes vs 6-sprint structural patterns.
+18. **REACH integrity:** org index must only aggregate blocks ECHO actually stored (user-context reads);
+    a fabricated/seeded resolver shown as real would be fatal if probed. Label synthetic seed data honestly.
+19. **Chat-analysis creep:** any future "analyze chats" feature must stay metadata-only (counts/teams/
+    mentions/timestamps). Body-text NLP was explicitly rejected — guardrail in `echo-mvp/04-…md`.
+
 ## ❓ Open questions for the team
 
 - Final category: Software Teams vs Business Teams for Signal? (Decide after Devpost crowd check.)

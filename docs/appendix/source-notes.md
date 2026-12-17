@@ -11,6 +11,8 @@ Four passes, in order:
 4. **Ground-truth sweep** — 8+ blast-radius repos, curated-vs-Cypher constraint, Rovo agent limits → Signal notification triage (H), Tempo (I), Compass (J).
 5. **Unification attempt + live-landscape check** — CLARITY (L): Signal+Tempo+Compass as one agent/brief/MCP over 6 shared curated queries; killed by reported occupants (Atlassian Telemetry ⭐, TriageMate/Pilot, Sprint Coach/Doctor, Sprint Sentinel) → gap analysis → CHRONICLE (M): cross-sprint recurring-pattern intelligence.
 6. **Problem-Statement-first ideation** — PS defined before ideating (`../00-problem-statement/`): 7 symptoms → 1 root cause, "Jira is stateless / no team-memory layer" → **ECHO (N)**: Remember→Recognize→Respond, Forge Storage snapshots, 5 deterministic patterns. Signal (Pass-4 recommendation) superseded; its lens lives inside ECHO's Respond.
+7. **Recall/Reach refinement** — user direction ("memory DB that analyzes chats; helps if problem recurs *and* if new") sharpened into RECALL (team history) + REACH (org-wide resolver index) over **structural signals only**; NLP-over-chat-text explicitly rejected (actions, not words). Spec: `../05-product/echo-mvp/04-recall-reach-memory-layer.md`.
+8. **Worth-winning stress test → ECHO v2 (O)** — reported "memory" crowd (Precedent/Decisio decision-memory 7+, Once Bitten, ContextHeal, Sprint Autopsy) forced repositioning to *pattern detector* (Groundhog Day Detector / Org Resolver Network / Sprint Forecast); cross-sprint patterns + org resolver reported at 0. Form factor confirmed: **Agent** (Forge Rovo agent; Forge Storage internally).
 
 ## Confidence levels (be honest in submission copy)
 | Claim type | Confidence | Notes |

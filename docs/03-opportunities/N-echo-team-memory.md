@@ -1,6 +1,12 @@
-# N — ECHO: Team Memory for Jira ★ RECOMMENDED BUILD
+# N — ECHO: Team Memory for Jira
 
-**Status:** Current recommendation (supersedes Signal H as standalone; Signal/Tempo/Compass
+> **v2 note (Passes 7–8):** Mechanism below stands; *positioning* moved to
+> [`O-echo-v2-pattern-detector.md`](O-echo-v2-pattern-detector.md) — lead with **"pattern detector,"
+> not "memory"** (memory-word crowded: Precedent/Decisio et al.), and read via **RECALL + REACH**
+> over Team+Org memory indexes ([`../05-product/echo-mvp/04-recall-reach-memory-layer.md`](../05-product/echo-mvp/04-recall-reach-memory-layer.md)).
+> Form factor in one word: **Agent.**
+
+**Status:** Current recommendation, v2-sharpened in O (supersedes Signal H as standalone; Signal/Tempo/Compass
 survive as expressions of ECHO's Respond step). Derived strictly from the Problem Statement
 ([`../00-problem-statement/01-problem-statement.md`](../00-problem-statement/01-problem-statement.md)).
 

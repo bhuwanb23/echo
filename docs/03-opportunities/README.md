@@ -19,6 +19,7 @@
 | L | **CLARITY** | Unified Signal+Tempo+Compass, one agent/"three lenses" | ❌ **REJECTED — occupied** (TriageMate/Pilot, Sprint Coach/Doctor/Sentinel, Atlassian Telemetry) |
 | M | **CHRONICLE** | Cross-sprint pattern intelligence (why / who / corrective action) | Pivot — absorbed into ECHO |
 | N | **ECHO** | Persistent team memory: Remember→Recognize→Respond across sprints | ★ **RECOMMENDED BUILD** (from PS in `../00-problem-statement/`) |
+| O | **ECHO v2** | Same engine, repositioned: **pattern detector** (Groundhog Day + Org Resolver Network + Forecast); RECALL/REACH over Team+Org memory | ★ **CURRENT — pitch/demo lead; don't say "memory"** |
 
 ## Shared design DNA (why H/I/J survived the cuts — now carried into ECHO)
 

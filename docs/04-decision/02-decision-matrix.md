@@ -21,6 +21,9 @@
 | M CHRONICLE | ● (no competitor found*) | ● (multi-sprint time-series) | ● (pattern story) | ● | ● (surprising finding) | ○* | Absorbed → ECHO |
 | **N ECHO (team memory)** | **●* (cross-sprint memory unoccupied*)** | **● (deterministic patterns + Forge Storage)** | **● (Remember→Recognize→Respond; alerts come to you)** | **● (all Scrum teams)** | **● (retro→recurrence arc, 4 min)** | **○*** | **★ Build** |
 
+| **O ECHO v2 (pattern detector)** | **● (cross-sprint patterns + org resolver: 0 found*)** | **● (structural-only, 2 indexes)** | **● (Groundhog alert comes to you)** | **●** | **● (60s Groundhog moment)** | **○*** | **★ CURRENT** |
+| N ECHO v1 ("team memory") | ◐ ("memory" grouped w/ Precedent/Decisio 7+) | ● | ● | ● | ● | ◐* | Mechanism kept; positioning → O |
+
 > *Echo/Chronicle scores carry the same unverified-white-space caveat as Signal's: names/claims from the
 > agent's live search must be re-checked on Devpost/GitHub (Day-1 checklist). CLARITY's row is the cautionary tale.
 

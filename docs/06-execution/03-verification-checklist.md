@@ -23,6 +23,13 @@
 - [ ] Forge Storage: confirm limits/API for per-installation snapshot persistence; confirm sprint-close trigger availability (event vs scheduled/manual).
 - [ ] Decide retro-action capture (structured fields) — no free-text NLP parsing.
 
+## ECHO v2 / Recall-Reach (Passes 7–8)
+- [ ] Search Devpost/GitHub: `precedent`, `decisio`, `decision memory`, `once bitten`, `contextheal`, `sprint autopsy`, `release memory` — verify the reported memory crowd + exact differentiators.
+- [ ] Confirm NO cross-sprint-pattern / org-resolver-network entry exists (search: `groundhog`, `recurring blocker`, `resolver network`, `cross-sprint`).
+- [ ] Forge Storage: confirm key limits + query/index patterns for `echo:team:{teamId}:sprint:{sprintId}` and `echo:org:resolver:{teamId}` aggregates.
+- [ ] Confirm structural fields live: comment counts/authors/@mentions, assignee-at-resolution, added-to-sprint dates (Day-1 spike extend).
+- [ ] Decide seed-demo-data approach (labelled synthetic snapshots button) vs REST backfill — honesty labelling required.
+
 ## Evidence hygiene (before quoting anything externally)
 - [ ] Re-verify: 23-min recovery (UC Irvine); 21%/14% (Bloomfire/HBR); $47–50K/dev/yr; $500K–2M/yr docs cost; 28d→3–5d onboarding.
 - [ ] Re-verify previous-winner titles/years (2022–2025) if cited in submission or video.

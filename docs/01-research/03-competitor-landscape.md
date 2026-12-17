@@ -81,3 +81,19 @@ lenses — proposed as "CLARITY") is itself occupied. Treat names as unverified 
 view, no person/team attribution of recurring drag, no corrective action beyond diagnosis.
 That gap is the ECHO wedge — [`../03-opportunities/N-echo-team-memory.md`](../03-opportunities/N-echo-team-memory.md).
 Full record: [`../03-opportunities/L-clarity-unified-REJECTED.md`](../03-opportunities/L-clarity-unified-REJECTED.md).
+
+---
+
+## Addendum 2 (Pass 8) — The "memory" crowd (why ECHO v2 avoids the word)
+
+Reported Codegeist 2026 entries (re-verify names/claims before citing):
+
+| Concept | Entries | Remembers | ECHO-v2 difference |
+|---|---|---|---|
+| Decision Memory: Precedent (×4), Decision Memory (×2), Decisio | 7+ | **Text** decisions in comments | Structural actions only; zero NLP |
+| Release Memory: Once Bitten | 1 | Past release breakage | Sprint cadence + cross-team graph |
+| Incident Resolution Memory: ContextHeal | 1 | Issue-level fix rules | Team-level systemic patterns |
+| Sprint Retro Analysis: Sprint Autopsy | 1 | One-sprint AI retro report | ~6-sprint comparison |
+| **Cross-sprint behavioral patterns / Org resolver network** | **0 found** | — | ← ECHO v2's wedge |
+
+Detail + pitch rules: [`../03-opportunities/O-echo-v2-pattern-detector.md`](../03-opportunities/O-echo-v2-pattern-detector.md).

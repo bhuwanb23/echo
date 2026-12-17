@@ -20,7 +20,12 @@
    across sprints (Remember → Recognize → Respond),** derived from a formally defined Problem
    Statement (`00-problem-statement/`). Signal/Tempo/Compass survive as expressions of ECHO's
    Respond step, not as the product.
-   → [`03-opportunities/N-echo-team-memory.md`](03-opportunities/N-echo-team-memory.md)
+   **v2 sharpening:** pitch it as a *pattern detector* (Groundhog Day Detector + Org Resolver
+   Network + Sprint Forecast), never "memory" — that word is crowded (Precedent/Decisio…).
+   Read paths: **RECALL** (your history) + **REACH** (who in the org solved it), structural signals only.
+   → [`03-opportunities/O-echo-v2-pattern-detector.md`](03-opportunities/O-echo-v2-pattern-detector.md),
+   [`03-opportunities/N-echo-team-memory.md`](03-opportunities/N-echo-team-memory.md).
+   **Form factor in one word: Agent.**
 5. **CLARITY (unified Signal+Tempo+Compass) was proposed — then killed by the live landscape:**
    TriageMate, TriagePilot, Sprint Coach, Sprint Doctor, Sprint Sentinel, and especially
    *Atlassian Telemetry* already occupy "one app, three lenses." → Chronicle (cross-sprint
@@ -38,6 +43,8 @@
 | 4. Ground-truth sweep | **Signal = Notification Triage** (same name, sharper wedge), Tempo & Compass as alternates | Verified blast-radius saturation (8+ repos), curated-query constraint, real user complaints about notification noise |
 | 5. Unification attempt | **CLARITY** — Signal+Tempo+Compass, one agent/brief/MCP ("three lenses") | Live search found 5–6 occupants incl. Atlassian Telemetry → CLARITY rejected on Innovation |
 | 6. Problem-Statement-first | **CHRONICLE → ECHO** — cross-sprint team memory, Remember→Recognize→Respond | PS defined first: 7 symptoms, 1 root cause ("Jira is stateless — no team memory layer"). Competitors are all single-sprint; none do recurrence/root-cause/corrective action |
+| 7. Recall/Reach refinement | **ECHO + Org Memory** — RECALL (recurring, your team) + REACH (new to you, solved elsewhere in org), structural signals only | User push: "analyze chats → help if problem recurs **and** if new." NLP-over-text explicitly rejected; actions-not-words. Two Forge Storage indexes, one engine |
+| 8. Worth-winning stress test | **ECHO v2 (O)** — repositioned as **pattern detector**: Groundhog Day Detector + Org Resolver Network + Sprint Forecast | "Memory" found crowded (Precedent/Decisio 7+, Once Bitten, ContextHeal, Sprint Autopsy) — but cross-sprint patterns/org resolver = 0 found. Rule: never pitch "memory" |
 
 > ⚠️ Some competitor/claim details from earlier passes were **secondhand and unverified**
 > (e.g. exact repo names, Devpost gallery contents). Treat them as leads to verify, not facts.
@@ -76,7 +83,8 @@ docs/
 │   ├── K-handoff-context-transfer.md
 │   ├── L-clarity-unified-REJECTED.md          ❌ CLARITY — occupied by Telemetry et al.
 │   ├── M-chronicle-sprint-patterns.md         ← Pivot bridge CLARITY→ECHO
-│   └── N-echo-team-memory.md                  ← ★ RECOMMENDED BUILD
+│   ├── N-echo-team-memory.md                  ← ECHO v1 mechanism (still valid)
+│   └── O-echo-v2-pattern-detector.md          ← ★ CURRENT positioning (Groundhog Day/Resolver/Forecast)
 ├── 04-decision/                               ← Scoring, evolution, risks
 │   ├── 01-strategy-and-recommendation.md      ← Case for Signal, + ECHO addendum (current)
 │   ├── 02-decision-matrix.md                  ← All opportunities vs. the 5 judging criteria
@@ -91,7 +99,8 @@ docs/
 │   └── echo-mvp/                              ← ★ Current product specs
 │       ├── 01-snapshot-schema.md              ← Forge Storage sprint snapshot + provenance
 │       ├── 02-pattern-engine.md               ← 5 deterministic patterns + alert template
-│       └── 03-demo-script.md                  ← 4-minute demo arc
+│       ├── 03-demo-script.md                  ← 4-minute demo arc
+│       └── 04-recall-reach-memory-layer.md    ← Team+Org indexes, structural signals, no-NLP rule
 └── 06-execution/
     ├── 01-6-day-build-plan.md                 ← Signal plan (archived)
     ├── 02-workstreams-and-cut-list.md
