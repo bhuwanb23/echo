@@ -449,6 +449,55 @@ describe('buildSnapshot (§3.1)', () => {
     })
   })
 
+  it('all planned issues completed → completionRate 1.0; issue added at start+2d is injected (§8.5)', async () => {
+    const done = (key: string, created: string): RawIssue => ({
+      key,
+      fields: {
+        summary: key,
+        status: { name: 'Done' },
+        assignee: { accountId: 'acc-1' },
+        reporter: { accountId: 'acc-1' },
+        created,
+        issuelinks: [],
+        comment: { total: 0 },
+        customfield_10016: 2,
+      },
+    })
+    const issues: RawIssue[] = [
+      done('DONE-1', '2026-11-30T09:00:00.000Z'),
+      done('DONE-2', '2026-11-30T09:00:00.000Z'),
+      // Created exactly 2 days after sprint start (2026-12-01T09:00Z) → injected.
+      done('INJ-1', '2026-12-03T09:00:00.000Z'),
+    ]
+    const transport = new FakeTransport({
+      jira: async (path) => {
+        if (path.includes('/changelog')) {
+          return jsonResponse({
+            values: [
+              {
+                created: '2026-12-10T09:00:00.000Z',
+                author: { accountId: 'acc-1' },
+                items: [{ field: 'status', fromString: 'In Progress', toString: 'Done' }],
+              },
+            ],
+          })
+        }
+        if (path.includes('/sprint/45/issue')) {
+          return jsonResponse({ issues, isLast: true, startAt: 0, maxResults: 50 })
+        }
+        if (path.includes('/board/7/sprint/45')) return jsonResponse(MAIN_SPRINT)
+        return jsonResponse({ fields: {} })
+      },
+      graph: async () => jsonResponse({ data: { teamworkGraph_userTeams: [] } }),
+    })
+    const snapshot = await buildSnapshot(INPUT(configWith('count')), transport)
+    expect(snapshot.plannedIssueKeys).toEqual(['DONE-1', 'DONE-2'])
+    expect(snapshot.injectedIssueKeys).toEqual(['INJ-1'])
+    expect(snapshot.completedIssueKeys).toEqual(['DONE-1', 'DONE-2', 'INJ-1'])
+    expect(snapshot.carriedOverIssueKeys).toEqual([])
+    expect(snapshot.completionRate).toBe(1)
+  })
+
   it('persistSnapshot writes the snapshot and a team pointer per issue', async () => {
     const snapshot = await buildSnapshot(INPUT(configWith('points')), makeTransport())
     const client = new FakeStorageClient()

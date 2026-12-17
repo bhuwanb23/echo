@@ -93,6 +93,79 @@ describe('detectPatterns (§3.2) plumbing', () => {
   })
 })
 
+describe('Phase 8 audit gaps (§8.1)', () => {
+  it('empty blocker/injector fields fire nothing at all', () => {
+    // sprintSeries defaults: externalBlockers/injectors/issues all empty.
+    expect(detectPatterns(sprintSeries(8), BASE, [], ISO)).toEqual([])
+  })
+
+  it('P1 at 8/8 sprints is critical with sprintCount 8', () => {
+    const snapshots = sprintSeries(8, blockersIn([0, 1, 2, 3, 4, 5, 6, 7]))
+    const pattern = byPatternAndActor(
+      detectPatterns(snapshots, BASE, [], ISO),
+      'recurring-external-blocker',
+    )[0]
+    expect(pattern?.severity).toBe('critical')
+    expect(pattern?.sprintCount).toBe(8)
+  })
+
+  it('P1 trend is new when the prior window has zero blocker sprints', () => {
+    // Series [0,0,0,0,0,1,1,1]: meets minSprints (3) with an all-zero prior window.
+    const snapshots = sprintSeries(8, blockersIn([5, 6, 7]))
+    const pattern = byPatternAndActor(
+      detectPatterns(snapshots, BASE, [], ISO),
+      'recurring-external-blocker',
+    )[0]
+    expect(pattern?.trend).toBe('new')
+    expect(pattern?.sprintCount).toBe(3)
+  })
+
+  it('P2 at 8/8 sprints fires team + individual, both critical', () => {
+    const snapshots = sprintSeries(8, (i) => ({ injectors: [injector(`PROJ-${i + 1}`)] }))
+    const chronic = byPatternAndActor(detectPatterns(snapshots, BASE, [], ISO), 'chronic-scope-injection')
+    const team = chronic.find((p) => p.affectedActors[0] === 'product')
+    const person = chronic.find((p) => p.affectedActors[0] === 'acc-pm')
+    expect(team?.severity).toBe('critical')
+    expect(team?.sprintCount).toBe(8)
+    expect(person?.severity).toBe('critical')
+    expect(person?.sprintCount).toBe(8)
+  })
+
+  it('P2 one below minSprintsForPattern does not fire (team or individual)', () => {
+    const snapshots = sprintSeries(8, (i) =>
+      i < BASE.thresholds.minSprintsForPattern - 1 ? { injectors: [injector('PROJ-3')] } : {},
+    )
+    expect(
+      byPatternAndActor(detectPatterns(snapshots, BASE, [], ISO), 'chronic-scope-injection'),
+    ).toEqual([])
+  })
+
+  it('P5 at 8/8 sprints is critical; trend new when prior window is zero', () => {
+    const make = (idxs: number[]) =>
+      sprintSeries(8, (i) =>
+        idxs.includes(i)
+          ? {
+              issues: [
+                issueDetail({
+                  resolverAccountId: 'acc-1',
+                  externalBlockerTeamId: 'auth',
+                  completedAt: seriesDates(i).endDate,
+                }),
+              ],
+              completedIssueKeys: ['PROJ-1'],
+            }
+          : {},
+      )
+    const all8 = byPatternAndActor(detectPatterns(make([0, 1, 2, 3, 4, 5, 6, 7]), BASE, [], ISO), 'bottleneck-person')[0]
+    expect(all8?.severity).toBe('critical')
+    expect(all8?.sprintCount).toBe(8)
+
+    const lateOnly = byPatternAndActor(detectPatterns(make([5, 6, 7]), BASE, [], ISO), 'bottleneck-person')[0]
+    expect(lateOnly?.trend).toBe('new')
+    expect(lateOnly?.sprintCount).toBe(3)
+  })
+})
+
 describe('P1 — recurring external blocker', () => {
   it('fires critical at 6/8 sprints, one per team, unknown teams ignored', () => {
     const snapshots = sprintSeries(8, (i) => ({
@@ -517,6 +590,16 @@ describe('P7 — late completion clustering', () => {
     expect(
       byPatternAndActor(detectPatterns(below, BASE, [], ISO), 'late-completion-clustering'),
     ).toEqual([])
+  })
+
+  it('at 8/8 qualifying sprints is critical with sprintCount 8 (§8.1 maximum)', () => {
+    const snapshots = lateSeries([3, 3, 3, 3, 3, 3, 3, 3])
+    const pattern = byPatternAndActor(
+      detectPatterns(snapshots, BASE, [], ISO),
+      'late-completion-clustering',
+    )[0]
+    expect(pattern?.severity).toBe('critical')
+    expect(pattern?.sprintCount).toBe(8)
   })
 })
 

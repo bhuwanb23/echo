@@ -25,6 +25,26 @@ describe('computeHealthScore (locked §13)', () => {
     expect(computeHealthScore([{ severity: 'medium', trend: 'new' }])).toBe(100 - 6)
   })
 
+  // §8.2 exact cases.
+  it('one critical pattern → 80; critical + worsening → 77', () => {
+    expect(computeHealthScore([{ severity: 'critical', trend: 'stable' }])).toBe(80)
+    expect(computeHealthScore([{ severity: 'critical', trend: 'worsening' }])).toBe(77)
+  })
+
+  it('all 8 patterns critical + worsening → 0 (clamped)', () => {
+    const eight = Array.from({ length: 8 }, () => ({
+      severity: 'critical' as const,
+      trend: 'worsening' as const,
+    }))
+    expect(computeHealthScore(eight)).toBe(0)
+  })
+
+  it('one improving pattern → 96 per locked §13 (severity penalty + trend bonus)', () => {
+    // §8.2 text says 102→100, but §13 (the locked algorithm) applies the
+    // severity penalty first: medium improving = 100 − 6 + 2 = 96.
+    expect(computeHealthScore([{ severity: 'medium', trend: 'improving' }])).toBe(96)
+  })
+
   it('clamps to [0, 100]', () => {
     const manyCritical = Array.from({ length: 10 }, () => ({
       severity: 'critical' as const,

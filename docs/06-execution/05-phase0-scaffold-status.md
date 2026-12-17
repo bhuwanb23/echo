@@ -187,3 +187,26 @@ The `seedDemoData` stub is now a real seeder: deterministic, API-free, storage-o
 
 ### Next
 Nothing in the MVP roadmap remains. Remaining before submission: create `eslint.config.js`/`.prettierrc`, run `forge lint` + deploy with a real `app.id` on Node ^24.22.1+, and live-verify the three documented transport assumptions (Teamwork Graph method/envelopes, `?accountId=` user endpoint, story-points field id) plus Custom UI invoke wiring.
+
+---
+
+## Phase 8 — Testing audit + gap-fill (implemented; test-only, zero production changes)
+
+Audit of every §8.1–§8.5 case against the suites accumulated in Phases 1–7. Most cases already existed (the coverage gates have required engine 100% / api ≥85% / storage ≥90% since Phase 3); this phase added **13 explicit cases** for the gaps and re-proved the gates. No production code was touched — no gap-fill exposed a bug.
+
+### Case matrix (existing → added)
+- **§8.1 Pattern engine:** empty input ✓, purity ✓; P1 tiers incl. 2/8 no-fire ✓; P3 fire/no-fire/ownerless ✓; P4 tiers/fallback ✓; P5 below-threshold ✓; P6 streak tiers/resets ✓ (reset case = pairs<2 no-fire); P7 60% boundary ✓; P8 tiers ✓; trend `new` at detector level ✓ (P1 tiers test). **Added:** empty blocker/injector fields fire nothing; 8/8-maximum critical for P1, P2 (team+individual), P5, P7; P2 one-below-minimum no-fire; P5 trend-`new` dedicated case.
+- **§8.2 Health:** zero→100 ✓, combined penalties/trend modifiers ✓. **Added exact §8.2 numbers:** one critical → **80**, critical+worsening → **77**, 8×critical+worsening → **0 clamped**, improving medium → **96**. **Deviation (user decision):** §8.2's "improving → 102→100" contradicts locked §13 (severity penalty + trend modifier: 100−6+2=96) — tests encode §13, engine unchanged; discrepancy recorded in the test comment.
+- **§8.3 Storage:** missing→null ✓, wrong-schema→null ✓, round-trips for every method incl. resolver index/issue index/retro/health/notification/scanner-status ✓ (audited, none missing). **Added:** raw invalid-JSON string value → null + structured warn asserted via console spy (reads log-and-null by design; `StorageError` is write-only, already asserted).
+- **§8.4 API:** 429 + exact `retryAfterMs` ✓, HTTP-date/missing header ✓, malformed JSON ✓, pagination (isLast + empty-page stop) ✓, retry-then-success ✓, `@forge/api` wiring via `vi.mock` in defaultTransport ✓. **Added:** explicit **404 → `ApiError` with `statusCode: 404`** (previously only 503 exercised the path). **Deviation (user decision):** §8.4 prescribes `vi.mock('@forge/api')` suites; kept the Phase 2 transport-seam architecture instead — equivalent coverage at the seam plus the existing mock-based wiring suite, no duplicated tests.
+- **§8.5 Snapshot builder:** 0-issue sprint ✓, mixed classification ✓, blocked-by cross-project `externalBlockerAccountId` ✓, injected list ✓. **Added:** all-planned-completed → `completionRate` exactly **1.0**, and an issue created exactly **start+2d** classified injected (dedicated mini-transport test). Builder sits inside the engine gate, so its effective target stays **100%**, above §8.5's 80%.
+
+### Verified (Phase 8, Node v24.6.0)
+- `tsc --noEmit` backend ✅ frontend ✅
+- Vitest **234/234** ✅ (33 files; +13 this phase: 7 detector, 3 health, 1 storage, 1 transport, 1 builder)
+- Coverage gates ✅: engine **100%** all metrics; api **93.4% stmts / 86.15% branches** (gate ≥85); storage **100% stmts / 94.11% branches** (gate ≥90)
+- `pnpm build` ✅. Artifacts cleaned after.
+- `pnpm lint` ⚠️ still blocked by pre-existing missing `eslint.config.js`/`.prettierrc` (unchanged — not claimed passing). `forge lint` still blocked (Node ^24.22.1+ required vs local 24.6.0, placeholder `app.id`).
+
+### Next
+Submission prep only: `eslint.config.js`/`.prettierrc`, `forge lint` + deploy with a real `app.id` on Node ^24.22.1+, live-verify transport assumptions + Custom UI invoke wiring (unchanged from Phase 7's Next).

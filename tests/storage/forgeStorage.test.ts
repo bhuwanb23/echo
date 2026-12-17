@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { createForgeStorage } from '../../src/storage/forgeStorage.js'
 import type {
@@ -114,6 +114,23 @@ describe('forgeStorage wrapper (§2.4 — 14 methods)', () => {
 
     client.failGet = true
     await expect(storage.getConfig('horizon')).resolves.toBeNull()
+  })
+
+  it('invalid JSON string value → null and a structured warn is logged (§8.3)', async () => {
+    const client = new FakeStorageClient()
+    client.data.set('echo:team:horizon:sprint:45', '{{{not json')
+    const storage = createForgeStorage(client)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      await expect(storage.getSnapshot('horizon', '45')).resolves.toBeNull()
+      expect(warn).toHaveBeenCalled()
+      const lines = warn.mock.calls.map((call) => String(call[0]))
+      expect(lines.some((line) => line.includes('storage value failed schema validation'))).toBe(
+        true,
+      )
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('write failures surface StorageError with key + operation', async () => {

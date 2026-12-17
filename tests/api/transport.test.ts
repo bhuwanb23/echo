@@ -30,6 +30,15 @@ describe('readJsonOk / rate limiting', () => {
     expect(parseRetryAfterMs({ get: () => 'soon-ish' })).toBe(60_000)
   })
 
+  it('404 → ApiError with statusCode 404 (not a RateLimitError)', async () => {
+    const res = jsonResponse({ errorMessages: ['Issue does not exist'] }, { status: 404 })
+    await expect(readJsonOk(res, '/rest/api/3/issue/PROJ-404')).rejects.toMatchObject({
+      statusCode: 404,
+      endpoint: '/rest/api/3/issue/PROJ-404',
+    })
+    await expect(readJsonOk(res, '/x')).rejects.not.toBeInstanceOf(RateLimitError)
+  })
+
   it('non-429 failure → ApiError with status; bad JSON → ApiError with cause', async () => {
     await expect(readJsonOk(jsonResponse({}, { status: 503 }), '/x')).rejects.toBeInstanceOf(
       ApiError,
