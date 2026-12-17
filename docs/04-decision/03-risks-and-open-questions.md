@@ -39,6 +39,25 @@
     (Preview 15 Oct 2026; curated page 25 Sep 2026). Confirm against live Forge docs during build; this
     folder is a snapshot of the research conversation, not live documentation.
 
+## 🆕 ECHO-specific risks (added Passes 5–6 — these now gate the build)
+
+11. **History seeding is ECHO's Day-1 gate.** The demo needs ≥3–6 credible prior sprints.
+    Can closed-sprint scope/blockers/velocity be backfilled via Jira REST + changelogs?
+    If not, an honestly-seeded test org is required — and judges may probe real data. Spike before Day 2.
+12. **Retro actions without NLP.** Pattern 3 (commitment not followed through) needs structured
+    capture (text + target team/person + sprint) at snapshot time. Free-text retro parsing would
+    reintroduce exactly the flaky-NLP risk the whole strategy avoids. Decide capture UX on Day 1–2.
+13. **Snapshot completeness under curated limits.** ≤25 rows/page + user-context may truncate
+    large sprints; injections/blockers must be reconstructable from REST history, with truncation
+    surfaced ("based on N snapshots/issues"), never silently extrapolated into a "pattern."
+14. **"Zero competition" is still unverified for ECHO/Chronicle** — and CLARITY just demonstrated
+    how fast a confident white-space claim collapses. Search Devpost/GitHub for: memory, chronicle,
+    echo, cross-sprint, recurring, pattern, retro. Also verify the 5 reported CLARITY neighbours
+    (TriageMate, TriagePilot, Sprint Coach, Sprint Doctor, Sprint Sentinel, Atlassian Telemetry).
+15. **Proximity to Atlassian Telemetry.** If verified, ECHO's pitch must explicitly differentiate:
+    *cross-sprint recurrence + root-cause attribution + corrective action* vs their single-sprint
+    risk radar/standup digest. One sentence in submission copy, rehearsed.
+
 ## ❓ Open questions for the team
 
 - Final category: Software Teams vs Business Teams for Signal? (Decide after Devpost crowd check.)

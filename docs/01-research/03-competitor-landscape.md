@@ -60,3 +60,24 @@ Design language, naming, and demo should read as human and product-specific.
 
 > Absence of evidence ≠ evidence of absence. Re-run the Devpost/GitHub searches at build time
 > and log results in `../appendix/source-notes.md`.
+
+---
+
+## Addendum (Pass 5) — CLARITY's neighbours: the unified-intelligence crowd
+
+A later live search reported that the *unified* concept (one agent, notification+sprint+dependency
+lenses — proposed as "CLARITY") is itself occupied. Treat names as unverified leads (see confidence note):
+
+| App (as reported) | Overlap with CLARITY |
+|---|---|
+| **Atlassian Telemetry** ⭐ most dangerous | Sprint risk radar + standup digest + knowledge constellation; one UI/agent/MCP — near-identical pitch |
+| TriageMate | Issue triage w/ Teamwork Graph → Signal lens |
+| TriagePilot | Backlog triage, urgency scoring, duplicates → Signal lens |
+| Sprint Coach | Sprint health; blocked/stale/scope-after-lock → Tempo lens |
+| Sprint Doctor | Sprint health-check: stuck/stale/slipping → Tempo lens |
+| Sprint Sentinel | Pre-prod sprint-failure catching; Forge+Rovo MCP → Tempo+Compass |
+
+**Gap identified across all of them:** single-sprint only; no *why* (recurrence), no cross-sprint
+view, no person/team attribution of recurring drag, no corrective action beyond diagnosis.
+That gap is the ECHO wedge — [`../03-opportunities/N-echo-team-memory.md`](../03-opportunities/N-echo-team-memory.md).
+Full record: [`../03-opportunities/L-clarity-unified-REJECTED.md`](../03-opportunities/L-clarity-unified-REJECTED.md).

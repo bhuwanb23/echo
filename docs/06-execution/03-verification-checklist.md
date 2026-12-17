@@ -16,6 +16,13 @@
 - [ ] Confirm Forge module syntax: `rovo:agent`, `rovo:skill` (SKILL.md rules), single `rovo:mcp`, `app.rovo` requirement.
 - [ ] Spike: fetch a user's notifications/activity through an action. **This is the Signal go/no-go gate.**
 
+## ECHO-specific (Passes 5–6 — CLARITY lesson applied)
+- [ ] Devpost/GitHub searches: `memory`, `chronicle`, `echo`, `cross-sprint`, `recurring`, `pattern`, `retro` — hunt for ECHO/Chronicle competitors before claiming white space.
+- [ ] Verify the 6 reported CLARITY neighbours (Atlassian Telemetry, TriageMate, TriagePilot, Sprint Coach, Sprint Doctor, Sprint Sentinel); note exact overlaps + your differentiator sentence.
+- [ ] **History spike:** can ≥3 closed sprints be backfilled (scope diff, injections+actor, blockers+resolver, velocity) via Jira REST/changelog on a test org? (ECHO go/no-go, Day 1.)
+- [ ] Forge Storage: confirm limits/API for per-installation snapshot persistence; confirm sprint-close trigger availability (event vs scheduled/manual).
+- [ ] Decide retro-action capture (structured fields) — no free-text NLP parsing.
+
 ## Evidence hygiene (before quoting anything externally)
 - [ ] Re-verify: 23-min recovery (UC Irvine); 21%/14% (Bloomfire/HBR); $47–50K/dev/yr; $500K–2M/yr docs cost; 28d→3–5d onboarding.
 - [ ] Re-verify previous-winner titles/years (2022–2025) if cited in submission or video.

@@ -12,12 +12,18 @@
 | E | Incident Memory | JSM incident → past incidents/runbooks/deploys/experts + auto postmortem | Parked — Runbook Rabbit precedent; viable fallback |
 | F | **Blast Radius / Ripple** | Pre-ship "what will this break?" risk score | ❌ **REJECTED — saturated (8+ repos)** |
 | G | **Drift** | Goal→Epic→Issue→Activity health scoring; orphaned-effort detection | Evolved — reframed (dashboard weakness; mature OKR category) |
-| H | **Signal** | Notification triage → "Daily Signal Brief" | ★ **RECOMMENDED BUILD** |
-| I | Tempo | Unexpected-work / sprint-drift detector (planons vs workons vs stuckons) | Runner-up 1 |
-| J | Compass | Cross-team dependency negotiation / aged-blocker heat map | Runner-up 2 |
+| H | **Signal** | Notification triage → "Daily Signal Brief" | Superseded — now a Respond-lens inside ECHO (N) |
+| I | Tempo | Unexpected-work / sprint-drift detector (planons vs workons vs stuckons) | Superseded — lens inside ECHO |
+| J | Compass | Cross-team dependency negotiation / aged-blocker heat map | Superseded — lens inside ECHO |
 | K | Handoff | Auto context-brief when work crosses teams | Parked — 1+ competitor reported; needs sharper trigger |
+| L | **CLARITY** | Unified Signal+Tempo+Compass, one agent/"three lenses" | ❌ **REJECTED — occupied** (TriageMate/Pilot, Sprint Coach/Doctor/Sentinel, Atlassian Telemetry) |
+| M | **CHRONICLE** | Cross-sprint pattern intelligence (why / who / corrective action) | Pivot — absorbed into ECHO |
+| N | **ECHO** | Persistent team memory: Remember→Recognize→Respond across sprints | ★ **RECOMMENDED BUILD** (from PS in `../00-problem-statement/`) |
 
-## Shared design DNA (why H/I/J survived the cuts)
+## Shared design DNA (why H/I/J survived the cuts — now carried into ECHO)
+
+> H/I/J note: as *standalone* entries they were overtaken when CLARITY (L) was found
+> occupied; their lenses live on inside ECHO's Respond step (N), now driven by cross-sprint memory.
 
 1. **Deterministic engine** — graph lookups + arithmetic. No flaky NLP/classification step that can fail live in judging.
 2. **Curated queries only** — no EAP/Cypher dependency (see `../02-platform/02-teamwork-graph-api.md`).
@@ -27,7 +33,7 @@
 
 ## Category guidance
 
-- **Apps for Software Teams:** Signal (default framing), Tempo, Incident Memory.
+- **Apps for Software Teams:** ECHO (default framing), Incident Memory. (Signal/Tempo now lenses inside ECHO.)
 - **Apps for Business Teams:** Drift, Jira-for-Humans, Onboarding — historically less competitive;
   Signal can be reframed here too (noise is *worse* for non-technical users).
 - **Specialized Industries:** blast-radius crowd targets this; avoid unless differentiating hard.

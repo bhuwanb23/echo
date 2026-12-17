@@ -16,13 +16,17 @@
    **Curated queries are in Preview and usable now** (max 25 rows/page, curated root fields only).
    Design around the curated set. → [`02-platform/02-teamwork-graph-api.md`](02-platform/02-teamwork-graph-api.md)
 3. **A Forge Rovo agent does not "just know" Jira/Confluence.** Every datum must be fetched via explicit actions. → [`02-platform/03-rovo-agents-and-mcp.md`](02-platform/03-rovo-agents-and-mcp.md)
-4. **Recommended build (final agent pass): "Signal" — Intelligent Notification Triage Agent.**
-   Deterministic scoring of Jira notification noise using Teamwork Graph user→team→work relationships;
-   outputs a *"Daily Signal Brief"* (3 items that matter out of 47). Zero direct competitors found,
-   universal pain, finishable in ~6 days, eligible for all 4 bonus prizes.
-   → [`03-opportunities/H-signal-notification-triage.md`](03-opportunities/H-signal-notification-triage.md)
-5. **Runners-up:** `Tempo` (unexpected-work / sprint-drift detector) and `Compass`
-   (cross-team dependency negotiation). Both use the same deterministic-graph engine.
+4. **⚠️ SUPERSEDED (Passes 5–6): Recommended build is now "ECHO" — persistent team memory
+   across sprints (Remember → Recognize → Respond),** derived from a formally defined Problem
+   Statement (`00-problem-statement/`). Signal/Tempo/Compass survive as expressions of ECHO's
+   Respond step, not as the product.
+   → [`03-opportunities/N-echo-team-memory.md`](03-opportunities/N-echo-team-memory.md)
+5. **CLARITY (unified Signal+Tempo+Compass) was proposed — then killed by the live landscape:**
+   TriageMate, TriagePilot, Sprint Coach, Sprint Doctor, Sprint Sentinel, and especially
+   *Atlassian Telemetry* already occupy "one app, three lenses." → Chronicle (cross-sprint
+   patterns) was the pivot; ECHO is its product form.
+   → [`03-opportunities/L-clarity-unified-REJECTED.md`](03-opportunities/L-clarity-unified-REJECTED.md),
+   [`03-opportunities/M-chronicle-sprint-patterns.md`](03-opportunities/M-chronicle-sprint-patterns.md)
 
 ### How the recommendation evolved (don't re-litigate blindly)
 
@@ -32,6 +36,8 @@
 | 2. Technical sweep | **Drift** (Goal-to-Work Alignment Radar) | — |
 | 3. Pressure-test | **Signal (reframed Drift)** — alert-and-route, not a health dashboard | OKR/goal-tracking is a mature SaaS category outside Atlassian; passive dashboards don't win |
 | 4. Ground-truth sweep | **Signal = Notification Triage** (same name, sharper wedge), Tempo & Compass as alternates | Verified blast-radius saturation (8+ repos), curated-query constraint, real user complaints about notification noise |
+| 5. Unification attempt | **CLARITY** — Signal+Tempo+Compass, one agent/brief/MCP ("three lenses") | Live search found 5–6 occupants incl. Atlassian Telemetry → CLARITY rejected on Innovation |
+| 6. Problem-Statement-first | **CHRONICLE → ECHO** — cross-sprint team memory, Remember→Recognize→Respond | PS defined first: 7 symptoms, 1 root cause ("Jira is stateless — no team memory layer"). Competitors are all single-sprint; none do recurrence/root-cause/corrective action |
 
 > ⚠️ Some competitor/claim details from earlier passes were **secondhand and unverified**
 > (e.g. exact repo names, Devpost gallery contents). Treat them as leads to verify, not facts.
@@ -45,6 +51,8 @@
 ```
 docs/
 ├── README.md                                  ← you are here (index + TL;DR)
+├── 00-problem-statement/
+│   └── 01-problem-statement.md                ← ★ PS first: 7 symptoms → 1 root cause (Jira has no team memory)
 ├── 01-research/                               ← Empathize stage: pain, cost, prior winners
 │   ├── 01-problem-landscape.md                ← 5 mega-problems with costed evidence
 │   ├── 02-previous-winners.md                 ← Codegeist winners 2022–2025 + winning pattern
@@ -53,7 +61,7 @@ docs/
 │   ├── 01-forge-modules.md                    ← rovo:agent / rovo:skill / rovo:mcp / action
 │   ├── 02-teamwork-graph-api.md               ← Curated queries (Preview) vs Cypher (EAP), query table
 │   └── 03-rovo-agents-and-mcp.md              ← Agent limits, explicit-actions rule, MCP exposure
-├── 03-opportunities/                          ← Every idea considered (A–K), incl. rejected ones
+├── 03-opportunities/                          ← Every idea considered (A–N), incl. rejected ones
 │   ├── README.md                              ← Opportunity map + comparison at a glance
 │   ├── A-knowledge-decay-radar.md
 │   ├── B-context-bridge-contextpilot.md
@@ -62,32 +70,41 @@ docs/
 │   ├── E-incident-memory.md
 │   ├── F-blast-radius-REJECTED.md             ← Why *not* to build the obvious idea
 │   ├── G-drift-goal-alignment.md
-│   ├── H-signal-notification-triage.md        ← ★ RECOMMENDED
-│   ├── I-tempo-unexpected-work.md             ← Runner-up 1
-│   ├── J-compass-cross-team-dependency.md     ← Runner-up 2
-│   └── K-handoff-context-transfer.md
+│   ├── H-signal-notification-triage.md        ← Superseded (now a lens inside ECHO)
+│   ├── I-tempo-unexpected-work.md             ← Superseded (lens inside ECHO)
+│   ├── J-compass-cross-team-dependency.md     ← Superseded (lens inside ECHO)
+│   ├── K-handoff-context-transfer.md
+│   ├── L-clarity-unified-REJECTED.md          ❌ CLARITY — occupied by Telemetry et al.
+│   ├── M-chronicle-sprint-patterns.md         ← Pivot bridge CLARITY→ECHO
+│   └── N-echo-team-memory.md                  ← ★ RECOMMENDED BUILD
 ├── 04-decision/                               ← Scoring, evolution, risks
-│   ├── 01-strategy-and-recommendation.md      ← Rubric-by-rubric case for Signal
+│   ├── 01-strategy-and-recommendation.md      ← Case for Signal, + ECHO addendum (current)
 │   ├── 02-decision-matrix.md                  ← All opportunities vs. the 5 judging criteria
 │   └── 03-risks-and-open-questions.md         ← Blockers, unverified claims, honest pushback
 ├── 05-product/
 │   ├── 01-personas.md
-│   ├── 02-mvp-scope.md                        ← What to cut ruthlessly
-│   └── signal-mvp/
-│       ├── 01-scoring-algorithm.md            ← Deterministic triage rubric (draft)
-│       ├── 02-architecture-and-manifest.md    ← Modules, scopes, query chain (to fill in build)
-│       └── 03-demo-script.md                  ← 90-second loop + 5-minute video beats
+│   ├── 02-mvp-scope.md                        ← Signal scope (superseded by ECHO scope below)
+│   ├── signal-mvp/                            ← Archived Signal specs (lens reference)
+│   │   ├── 01-scoring-algorithm.md            ← Deterministic triage rubric (draft)
+│   │   ├── 02-architecture-and-manifest.md    ← Modules, scopes, query chain
+│   │   └── 03-demo-script.md                  ← 90-second loop + 5-minute video beats
+│   └── echo-mvp/                              ← ★ Current product specs
+│       ├── 01-snapshot-schema.md              ← Forge Storage sprint snapshot + provenance
+│       ├── 02-pattern-engine.md               ← 5 deterministic patterns + alert template
+│       └── 03-demo-script.md                  ← 4-minute demo arc
 └── 06-execution/
-    ├── 01-6-day-build-plan.md
+    ├── 01-6-day-build-plan.md                 ← Signal plan (archived)
     ├── 02-workstreams-and-cut-list.md
-    └── 03-verification-checklist.md           ← Do-these-today checks (EAP, Devpost, free-site test)
+    ├── 03-verification-checklist.md           ← Do-these-today checks (EAP, Devpost, free-site test)
+    └── 04-echo-build-plan.md                  ← ★ Current 6-day ECHO plan
 └── appendix/
     └── source-notes.md                        ← Provenance, confidence levels, what to re-verify
 ```
 
 ## How to use these docs
 
-- **Picking the final idea?** Read `04-decision/` then `03-opportunities/README.md`.
-- **Starting to code?** Read `02-platform/` first (hard constraints), then `05-product/signal-mvp/`.
-- **Planning the week?** `06-execution/`.
+- **Why are we building this at all?** Read `00-problem-statement/` first — the PS gates every idea.
+- **Picking the final idea?** Read `04-decision/` then `03-opportunities/README.md` (current pick: N/ECHO).
+- **Starting to code?** Read `02-platform/` first (hard constraints), then `05-product/echo-mvp/`.
+- **Planning the week?** `06-execution/04-echo-build-plan.md`.
 - **Challenging the conclusion?** `04-decision/03-risks-and-open-questions.md` — start there.

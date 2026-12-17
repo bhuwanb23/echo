@@ -1,6 +1,11 @@
-# H — Signal: Intelligent Notification Triage Agent ★ RECOMMENDED
+# H — Signal: Intelligent Notification Triage Agent (superseded by ECHO)
 
-**Status:** Recommended build (final sweep conclusion).
+> ⚠️ **Supersession note (Passes 5–6):** Signal as a standalone build was superseded first by the
+> CLARITY unification attempt (rejected — occupied landscape) and then by **ECHO (N)**, where
+> notification triage survives as a Respond-lens scored against cross-sprint memory.
+> Keep this file as the lens spec; build ECHO instead.
+
+**Status:** Superseded by ECHO (N). Was: recommended build (Pass-4 conclusion).
 
 ## The pain
 Jira's notification system is universally disliked: every field change/comment/transition fires an

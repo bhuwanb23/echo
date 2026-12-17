@@ -9,13 +9,17 @@ Four passes, in order:
 2. **Technical sweep** — Teamwork Graph/Forge module inventory → "BlastRadius is saturated" warning, Drift (G).
 3. **Pressure-test pass** — challenged unverified competitor claims; reframed Drift from dashboard → alerting ("Signal" v1 name).
 4. **Ground-truth sweep** — 8+ blast-radius repos, curated-vs-Cypher constraint, Rovo agent limits → Signal notification triage (H), Tempo (I), Compass (J).
+5. **Unification attempt + live-landscape check** — CLARITY (L): Signal+Tempo+Compass as one agent/brief/MCP over 6 shared curated queries; killed by reported occupants (Atlassian Telemetry ⭐, TriageMate/Pilot, Sprint Coach/Doctor, Sprint Sentinel) → gap analysis → CHRONICLE (M): cross-sprint recurring-pattern intelligence.
+6. **Problem-Statement-first ideation** — PS defined before ideating (`../00-problem-statement/`): 7 symptoms → 1 root cause, "Jira is stateless / no team-memory layer" → **ECHO (N)**: Remember→Recognize→Respond, Forge Storage snapshots, 5 deterministic patterns. Signal (Pass-4 recommendation) superseded; its lens lives inside ECHO's Respond.
 
 ## Confidence levels (be honest in submission copy)
 | Claim type | Confidence | Notes |
 |---|---|---|
 | Curated queries usable / Cypher EAP-gated; ≤25 rows; no implicit agent knowledge; one `rovo:mcp` | Medium-high | Reported consistently across passes w/ doc dates; re-confirm live (Checklist Day 1) |
 | Blast-radius saturation (many teams) | High (directional) | 8+ GitHub repos reported in final pass; exact names unverified |
-| Signal/Tempo/Compass white space | Medium | Absence in searched sources ≠ absence everywhere; Devpost check outstanding |
+| Signal/Tempo/Compass white space | Medium → **superseded** | Pass-5 live search reported these lenses occupied (Telemetry et al.); verify names before citing |
+| CLARITY neighbours (Telemetry/TriageMate/…) | Medium-low | Single agent-reported live search; Devpost/GitHub re-verification outstanding |
+| ECHO/Chronicle white space | Medium | "No competitor found" in searched sources ≠ proof; search memory/chronicle/cross-sprint terms Day 1 |
 | Cost/pain statistics | Medium | Secondary-reported; primary-verify before external use |
 | Previous winners list | Medium | Sweep-reported; verify titles/years |
 | Judging weights (20% × 5 criteria) | Medium | As cited in passes; confirm against official rules |
@@ -29,6 +33,7 @@ Four passes, in order:
 | _pending_ | Primary-source check of cost figures | | |
 
 ## Naming note
-"Signal" named both the Drift-alerting reframe (Pass 3) and the notification-triage build (Pass 4).
-These docs use **Signal = notification triage** (final meaning); the shared principle
-(*alert-and-route over measure-and-report*) is recorded in Opportunity G.
+"Signal" named both the Drift-alerting reframe (Pass 3) and the notification-triage build (Pass 4);
+it is now a Respond-lens inside ECHO. "Chronicle" (Pass 5) named the cross-sprint pattern capability;
+**ECHO** (Pass 6) is the product built on it, named for the Problem Statement's root cause
+(team memory). "Clarity" (Pass 5) is a rejected product name — retained only for the rejection record.

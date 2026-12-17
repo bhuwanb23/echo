@@ -1,4 +1,13 @@
-# Strategy & Recommendation — Build Signal
+# Strategy & Recommendation — Build Signal → ECHO
+
+> **Current recommendation (Passes 5–6): ECHO (Opportunity N).** The Signal case below is retained
+> as the historical Pass-4 rationale and as ECHO's Respond-lens justification. What changed:
+> (1) CLARITY unified Signal+Tempo+Compass — then a live landscape check found that exact concept
+> already occupied (Atlassian Telemetry et al., Opportunity L); (2) the team then defined the
+> Problem Statement first (`../00-problem-statement/01-problem-statement.md`): 7 symptoms, 1 root
+> cause — *Jira has no team-memory layer*. ECHO = Chronicle's cross-sprint pattern engine framed
+> as that missing memory (Remember→Recognize→Respond), with all Signal/Tempo/Compass lenses as
+> Respond expressions. If in doubt, follow ECHO docs; use this file for the older rubric-by-rubric case.
 
 ## The recommendation (final pass)
 
