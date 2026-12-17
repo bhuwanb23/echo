@@ -231,6 +231,14 @@ describe('sprintScanner', () => {
     const index = await storage.getResolverIndex()
     expect(Object.keys(index ?? {})).toEqual(['acc-1'])
 
+    const status = await storage.getScannerStatus()
+    expect(status).toEqual({
+      lastRunAt: ISO,
+      teamsProcessed: 1,
+      snapshotsCreated: 1,
+      patternsDetected: 0,
+    })
+
     const record = await storage.getLatestNotification('horizon')
     expect(record?.recipientAccountId).toBe('sm-1')
     expect(record?.sprintId).toBe('45')

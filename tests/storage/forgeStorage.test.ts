@@ -210,6 +210,18 @@ describe('forgeStorage Phase 4 additions (delete / registry / health)', () => {
     await expect(storage.getLatestNotification('horizon')).resolves.toBeNull()
   })
 
+  it('scanner status round-trips; corrupt value reads as null', async () => {
+    const client = new FakeStorageClient()
+    const storage = createForgeStorage(client)
+    await expect(storage.getScannerStatus()).resolves.toBeNull()
+    const status = { lastRunAt: ISO, teamsProcessed: 2, snapshotsCreated: 1, patternsDetected: 3 }
+    await storage.setScannerStatus(status)
+    await expect(storage.getScannerStatus()).resolves.toEqual(status)
+    expect(client.data.has('echo:org:scanner-status')).toBe(true)
+    client.data.set('echo:org:scanner-status', { bogus: true })
+    await expect(storage.getScannerStatus()).resolves.toBeNull()
+  })
+
   it('latest health round-trips under the health key', async () => {
     const client = new FakeStorageClient()
     const storage = createForgeStorage(client)

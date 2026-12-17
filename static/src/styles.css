@@ -1,0 +1,340 @@
+/* ECHO Custom UI styles (Phase 6). Scoped .echo-* classes; Atlassian-like
+   palette. Deliberately small — hand-built equivalents of the spec's
+   UI Kit component list. */
+
+.echo-root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #172b4d;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 16px;
+}
+
+.echo-muted {
+  color: #626f86;
+}
+
+.echo-btn {
+  border: 1px solid #dfe1e6;
+  background: #f4f5f7;
+  color: #172b4d;
+  border-radius: 3px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-right: 8px;
+}
+
+.echo-btn:hover:not(:disabled) {
+  background: #ebecf0;
+}
+
+.echo-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.echo-btn-primary {
+  background: #0c66e4;
+  border-color: #0c66e4;
+  color: #ffffff;
+}
+
+.echo-btn-primary:hover:not(:disabled) {
+  background: #0055cc;
+}
+
+.echo-btn-danger {
+  background: #ae2e24;
+  border-color: #ae2e24;
+  color: #ffffff;
+}
+
+.echo-btn-danger:hover:not(:disabled) {
+  background: #912b20;
+}
+
+.echo-btn-subtle {
+  background: transparent;
+  border-color: transparent;
+  color: #0c66e4;
+}
+
+.echo-badge {
+  display: inline-block;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #dfe1e6;
+  color: #172b4d;
+  white-space: nowrap;
+}
+
+.echo-spinner-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #626f86;
+  padding: 8px 0;
+}
+
+.echo-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #dfe1e6;
+  border-top-color: #0c66e4;
+  border-radius: 50%;
+  animation: echo-spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes echo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.echo-empty {
+  border: 1px dashed #dfe1e6;
+  border-radius: 6px;
+  padding: 24px;
+  text-align: center;
+  color: #626f86;
+}
+
+.echo-empty-title {
+  font-weight: 600;
+  color: #172b4d;
+  margin-bottom: 4px;
+}
+
+.echo-section-message {
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  background: #e9f2ff;
+  color: #172b4d;
+}
+
+.echo-section-message-title {
+  font-weight: 600;
+}
+
+.echo-tone-success {
+  background: #dcfff1;
+}
+
+.echo-tone-warning {
+  background: #fef3c7;
+}
+
+.echo-tone-error {
+  background: #fdecea;
+}
+
+.echo-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 30, 66, 0.54);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10vh;
+  z-index: 100;
+}
+
+.echo-modal {
+  background: #ffffff;
+  border-radius: 6px;
+  width: min(640px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(9, 30, 66, 0.31);
+}
+
+.echo-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid #dfe1e6;
+}
+
+.echo-modal-title {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.echo-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  color: #626f86;
+}
+
+.echo-modal-body {
+  padding: 16px 20px;
+}
+
+.echo-modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #dfe1e6;
+  text-align: right;
+}
+
+.echo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.echo-field-label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.echo-input {
+  border: 2px solid #dfe1e6;
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 14px;
+  background: #fafbfc;
+  color: #172b4d;
+}
+
+.echo-input:focus {
+  border-color: #4c9aff;
+  background: #ffffff;
+  outline: none;
+}
+
+.echo-section {
+  margin-bottom: 28px;
+}
+
+.echo-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.echo-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.echo-table th {
+  text-align: left;
+  border-bottom: 2px solid #dfe1e6;
+  padding: 6px 8px;
+  color: #626f86;
+  font-weight: 600;
+}
+
+.echo-table td {
+  border-bottom: 1px solid #dfe1e6;
+  padding: 6px 8px;
+  vertical-align: top;
+}
+
+.echo-table-row-clickable {
+  cursor: pointer;
+}
+
+.echo-table-row-clickable:hover td {
+  background: #f4f5f7;
+}
+
+.echo-health-score {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.echo-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 140px;
+  border-bottom: 1px solid #dfe1e6;
+  padding-top: 10px;
+}
+
+.echo-chart-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.echo-chart-bar {
+  width: 70%;
+  background: #4c9aff;
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+
+.echo-chart-labels {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.echo-chart-label {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  color: #626f86;
+}
+
+.echo-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.echo-issue-panel {
+  padding: 4px 0;
+}
+
+.echo-issue-badge-row {
+  margin-bottom: 8px;
+}
+
+.echo-issue-badge-sub {
+  font-size: 12px;
+  color: #626f86;
+  margin-top: 2px;
+}
+
+.echo-link {
+  color: #0c66e4;
+  cursor: pointer;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.echo-link:hover {
+  text-decoration: underline;
+}
+
+.echo-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.echo-details {
+  margin-top: 12px;
+}

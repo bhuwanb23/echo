@@ -12,7 +12,8 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {
-      external: ['@forge/react', '@forge/bridge'],
+      // @forge/bridge is bundled (Custom UI invoke/view/rovo); @forge/react unused but kept external if referenced.
+    external: ['@forge/react'],
     },
   },
 })
