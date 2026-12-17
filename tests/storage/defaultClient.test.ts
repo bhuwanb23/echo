@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   set: vi.fn(),
+  delete: vi.fn(),
 }))
 
 vi.mock('@forge/kvs', () => ({ kvs: mocks }))
@@ -22,6 +23,7 @@ import { validSnapshot } from '../types/fixtures.js'
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.set.mockResolvedValue(undefined)
+  mocks.delete.mockResolvedValue(undefined)
 })
 
 describe('default storage client (@forge/kvs wiring)', () => {
@@ -36,6 +38,12 @@ describe('default storage client (@forge/kvs wiring)', () => {
     const config = createDefaultTeamConfig('team-1', 7)
     await forgeStorage.setConfig('team-1', config)
     expect(mocks.set).toHaveBeenCalledWith(teamConfigKey('team-1'), config)
+  })
+
+  it('forgeStorage.deleteKey deletes through kvs.delete when a value exists', async () => {
+    mocks.get.mockResolvedValue({ any: 'value' })
+    await expect(forgeStorage.deleteKey(teamConfigKey('team-1'))).resolves.toBe(true)
+    expect(mocks.delete).toHaveBeenCalledWith(teamConfigKey('team-1'))
   })
 
   it('createForgeStorage() with no client uses the same default', async () => {

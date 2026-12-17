@@ -10,6 +10,8 @@
  *   echo:org:resolver-index                     → Record<string, ResolverRecord>
  *   echo:config:{teamId}                        → TeamConfig
  *   echo:issue-index:{issueKey}                 → IssueIndexValue
+ *   echo:org:teams                              → TeamRegistryEntry[]
+ *   echo:team:{teamId}:health:latest            → HealthScore
  */
 
 export const sprintSnapshotKey = (teamId: string, sprintId: string): string =>
@@ -30,3 +32,10 @@ export const teamConfigKey = (teamId: string): string => `echo:config:${teamId}`
 export const issueIndexKey = (issueKey: string): string => `echo:issue-index:${issueKey}`
 
 export const ORG_RESOLVER_INDEX_KEY = 'echo:org:resolver-index'
+
+/** Phase 4: teams known to ECHO (populated by configure/snapshotSprint). */
+export const ORG_TEAMS_KEY = 'echo:org:teams'
+
+/** Phase 4: most recent HealthScore per team (previous-score trend source). */
+export const healthLatestKey = (teamId: string): string =>
+  `echo:team:${teamId}:health:latest`

@@ -19,3 +19,13 @@ export const HealthScoreSchema = z.object({
   computedAt: z.iso.datetime(),
 })
 export type HealthScore = z.infer<typeof HealthScoreSchema>
+
+/** Phase 4 compareTeams row (§4.2 Action 9). */
+export const TeamHealthComparisonSchema = z.object({
+  teamId: z.string().min(1),
+  teamName: z.string(),
+  healthScore: z.number().int().min(0).max(100),
+  patternCount: z.number().int().nonnegative(),
+  topPattern: PatternTypeSchema.nullable(),
+})
+export type TeamHealthComparison = z.infer<typeof TeamHealthComparisonSchema>

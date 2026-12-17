@@ -82,6 +82,7 @@ export class FakeStorageClient {
   readonly data = new Map<string, unknown>()
   failGet = false
   failSet = false
+  failDelete = false
 
   get = async (key: string): Promise<unknown> => {
     if (this.failGet) throw new Error('storage down')
@@ -91,5 +92,10 @@ export class FakeStorageClient {
   set = async (key: string, value: unknown): Promise<void> => {
     if (this.failSet) throw new Error('storage down')
     this.data.set(key, value)
+  }
+
+  delete = async (key: string): Promise<void> => {
+    if (this.failDelete) throw new Error('storage down')
+    this.data.delete(key)
   }
 }

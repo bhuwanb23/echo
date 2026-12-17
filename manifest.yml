@@ -1,8 +1,10 @@
-# ECHO — Forge manifest (Phase 0 spine)
+# ECHO — Forge manifest (Phase 0 spine; action inputs/descriptions reconciled in Phase 4)
 # NOTE (verified vs live Forge docs, Dec 2026): module keys are `action:` (not rovo:action),
 # scheduler is `scheduledTrigger:`, rovo:mcp exposes `tools:`, UI modules need resource+render.
 # app.id below is a PLACEHOLDER — Forge CLI assigns the real id on first `forge create`/deploy.
 # Technical strings may change during build; verify with `forge lint` once CLI is installed.
+# Phase 4 note: array-valued inputs (labels/components/teamIds) are declared `type: string`
+# (comma-separated) because manifest input types are limited; handlers also accept real arrays.
 
 modules:
   jira:issuePanel:
@@ -41,7 +43,10 @@ modules:
         Cross-sprint pattern detection agent. Detects recurring sprint failure
         patterns and routes you to the fix.
       prompt: >
-        You are ECHO, a cross-sprint pattern detection agent. Always lead with
+        You are ECHO, a cross-sprint pattern detection agent. Work in three
+        modes: RECALL known recurring problems (pattern + history + past fixes),
+        REACH for a novel blocker (org-wide resolver + escalation chain), and
+        RESPOND at sprint close (forecast + pattern summary). Always lead with
         the number (e.g. "5 of 8 sprints") and end with an action path (who to
         talk to). Never parse prose; report structural evidence only.
       skills:
@@ -71,173 +76,240 @@ modules:
       name: Snapshot Sprint
       function: snapshotSprint
       actionVerb: UPDATE
-      description: Captures a sprint snapshot and stores structural signals in Forge Storage.
+      description: Captures a structural snapshot of one Jira sprint (issues, changelogs, blockers, injectors) into ECHO storage and refreshes detected patterns. Use this when a sprint closes, when setting up a team, or when asked to analyze a specific sprint.
       inputs:
+        boardId:
+          title: Board ID
+          type: number
+          required: true
+          description: Jira Agile board ID of the team's board.
+        sprintId:
+          title: Sprint ID
+          type: number
+          required: true
+          description: Jira sprint ID to snapshot.
         teamId:
           title: Team ID
           type: string
           required: true
-          description: Team ID or team name.
-        sprintId:
-          title: Sprint ID
-          type: string
-          required: false
-          description: Sprint ID or "latest".
+          description: ECHO team identifier the snapshot belongs to.
 
     - key: get-patterns
       name: Get Patterns
       function: getPatterns
       actionVerb: GET
-      description: Returns detected cross-sprint patterns for a team, with evidence and trends.
+      description: Returns recurring sprint failure patterns for a Jira scrum team. Use this when asked about sprint health, repeated problems, blockers, or team performance trends.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
+          description: ECHO team identifier.
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: false
+          description: When provided, load pattern history as of that sprint instead of the latest run.
+        severityFilter:
+          title: Severity filter
+          type: string
+          required: false
+          description: Only return patterns with this severity — critical, high, or medium.
+        limit:
+          title: Limit
+          type: number
+          required: false
+          description: Maximum number of patterns to return (default 10).
 
     - key: get-pattern-detail
       name: Get Pattern Detail
       function: getPatternDetail
       actionVerb: GET
-      description: Deep dive on one pattern type for a team.
+      description: Returns full evidence for one ECHO pattern type for a team, including related retro actions. Use this to deep-dive a specific pattern such as recurring external blockers, chronic scope injection, or velocity decay.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
-        patternType:
-          title: Pattern type
+          description: ECHO team identifier.
+        patternId:
+          title: Pattern ID
           type: string
           required: true
-          description: One of the 8 ECHO pattern types.
+          description: One of recurring-external-blocker, chronic-scope-injection, retro-not-followed, velocity-decay, bottleneck-person, carry-over-cascade, late-completion-clustering, dependency-concentration.
 
     - key: find-resolver
       name: Find Resolver
       function: findResolver
       actionVerb: GET
-      description: Finds people across the org who resolved similar blockers.
+      description: Finds people across the org who previously resolved similar sprint blockers, ranked by labels, components, and recency, with their manager as escalation contact. Use this when asked who can help unblock work or who dealt with something similar before.
       inputs:
-        blockerTeamName:
-          title: Blocker team
+        labels:
+          title: Labels
+          type: string
+          required: false
+          description: Comma-separated Jira labels of the blocking work (or an array).
+        components:
+          title: Components
+          type: string
+          required: false
+          description: Comma-separated Jira components of the blocking work (or an array).
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Jira project key to match against resolvers' team active projects.
+        blockerTeamId:
+          title: Blocker Team ID
+          type: string
+          required: false
+          description: Team ID experiencing the blocker (context only).
+        requestingTeamId:
+          title: Requesting Team ID
           type: string
           required: true
+          description: ECHO team ID asking for help (cross-team resolvers rank higher).
 
     - key: get-sprint-forecast
       name: Get Sprint Forecast
       function: getSprintForecast
       actionVerb: GET
-      description: Predicts sprint completion from velocity trends and top risks.
+      description: Predicts a team's sprint completion rate from recent history and active patterns, with risk factors. Use this before sprint planning or when asked whether the current sprint is at risk.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
+          description: ECHO team identifier.
+        boardId:
+          title: Board ID
+          type: number
+          required: true
+          description: Jira Agile board ID used to enumerate the team's sprints.
 
     - key: add-retro-action
       name: Add Retro Action
       function: addRetroAction
       actionVerb: UPDATE
-      description: Stores a retrospective action item for follow-through tracking.
+      description: Stores a retrospective action item linked to a pattern for follow-through tracking. Use this when the team commits to a corrective action in a retro.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
+          description: ECHO team identifier.
         sprintId:
           title: Sprint ID
           type: string
           required: true
+          description: Sprint the retro action was created in.
+        patternId:
+          title: Pattern ID
+          type: string
+          required: true
+          description: One of recurring-external-blocker, chronic-scope-injection, retro-not-followed, velocity-decay, bottleneck-person, carry-over-cascade, late-completion-clustering, dependency-concentration.
         actionText:
           title: Action text
           type: string
           required: true
-        patternType:
-          title: Pattern type
-          type: string
-          required: false
-        ownerName:
-          title: Owner name
-          type: string
-          required: false
+          description: The committed corrective action, e.g. "Pre-align with Auth before sprint start".
 
     - key: link-retro-page
       name: Link Retro Page
       function: linkRetroPage
       actionVerb: UPDATE
-      description: Parses a Confluence retrospective page for structured action items.
+      description: Reads a Confluence retrospective page and imports its action-item table into ECHO storage. Use this when a retro page should be tracked for follow-through.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
+          description: ECHO team identifier.
         sprintId:
           title: Sprint ID
           type: string
           required: true
-        confluencePageId:
-          title: Confluence page ID
+          description: Sprint the retro page belongs to.
+        pageId:
+          title: Confluence Page ID
           type: string
           required: true
+          description: Confluence page ID of the retrospective page.
 
     - key: get-team-health
       name: Get Team Health
       function: getTeamHealth
       actionVerb: GET
-      description: Returns health score (0-100) and pattern summary for a team.
+      description: Returns a team's 0-100 sprint health score with trend versus the previous calculation. Use this for standup prep or as a quality gate on team health.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
+          description: ECHO team identifier.
 
     - key: compare-teams
       name: Compare Teams
       function: compareTeams
       actionVerb: GET
-      description: Side-by-side pattern comparison of two teams.
+      description: Compares up to 5 teams' ECHO health scores, pattern counts, and top patterns, worst first. Use this when asked which team needs attention or how teams stack up.
       inputs:
-        teamId1:
-          title: Team 1
+        teamIds:
+          title: Team IDs
           type: string
           required: true
-        teamId2:
-          title: Team 2
-          type: string
-          required: true
+          description: Comma-separated ECHO team identifiers, maximum 5 (or an array).
 
     - key: seed-demo-data
       name: Seed Demo Data
       function: seedDemoData
       actionVerb: UPDATE
-      description: Loads the full demo dataset (3 teams, 8 sprints, all 8 patterns).
+      description: Loads the ECHO demo dataset (seeded teams, sprints, and patterns) for exploration. Requires explicit confirmation. Use this only when the user asks to set up demo data.
+      inputs:
+        confirm:
+          title: Confirm
+          type: boolean
+          required: true
+          description: Must be true to run the seeder.
 
     - key: configure
       name: Configure ECHO
       function: configure
       actionVerb: UPDATE
-      description: Updates team configuration and pattern thresholds.
+      description: Creates or updates a team's ECHO configuration (velocity metric, sprint lookback, pattern thresholds). Use this during team setup or when tuning detection sensitivity.
       inputs:
         teamId:
           title: Team ID
           type: string
           required: true
-        windowSize:
-          title: Window size
-          type: number
-          required: false
-          description: Sprint window, 4-12 (default 8).
+          description: ECHO team identifier.
+        config:
+          title: Config (partial)
+          type: object
+          required: true
+          description: 'Partial TeamConfig to merge, e.g. {"boardId": 7, "velocityMetric": "points", "sprintLookback": 8, "thresholds": {"minSprintsForPattern": 3}}.'
 
     - key: clear-data
       name: Clear Data
       function: clearData
       actionVerb: UPDATE
-      description: Removes stored ECHO data for a team or all teams.
+      description: Deletes ECHO storage data for one team or all teams. Requires explicit confirmation. Use this only when the user explicitly asks to remove ECHO data.
       inputs:
         scope:
           title: Scope
           type: string
           required: true
-          description: Team ID or "all".
+          description: Either "team" (one team) or "all" (every registered team plus org data).
+        teamId:
+          title: Team ID
+          type: string
+          required: false
+          description: ECHO team identifier; required when scope is "team".
+        confirm:
+          title: Confirm
+          type: boolean
+          required: true
+          description: Must be true to delete anything.
 
   rovo:mcp:
     - key: echo-mcp

@@ -2,25 +2,31 @@ import { kvs } from '@forge/kvs'
 
 import type {
   DetectedPattern,
+  HealthScore,
   IssueIndexValue,
   ResolverIndex,
   RetroAction,
   SprintSnapshot,
   TeamConfig,
+  TeamRegistryEntry,
 } from '../types/index.js'
 import {
   DetectedPatternSchema,
+  HealthScoreSchema,
   IssueIndexValueSchema,
   ResolverIndexSchema,
   RetroActionSchema,
   SprintSnapshotSchema,
   TeamConfigSchema,
+  TeamRegistrySchema,
 } from '../types/index.js'
 import { StorageError } from '../utils/errors.js'
 import { log } from '../utils/logger.js'
 import {
+  healthLatestKey,
   issueIndexKey,
   ORG_RESOLVER_INDEX_KEY,
+  ORG_TEAMS_KEY,
   patternsHistoryKey,
   patternsLatestKey,
   retroActionsKey,
@@ -40,11 +46,13 @@ import {
 export interface StorageClient {
   get(key: string): Promise<unknown>
   set(key: string, value: unknown): Promise<void>
+  delete(key: string): Promise<void>
 }
 
 export const defaultStorageClient: StorageClient = {
   get: (key) => kvs.get(key),
   set: (key, value) => kvs.set(key, value),
+  delete: (key) => kvs.delete(key),
 }
 
 interface SchemaLike<T> {
@@ -77,6 +85,12 @@ export interface ForgeStorage {
   setIssueIndex(issueKey: string, data: IssueIndexValue): Promise<void>
   getRetroActions(teamId: string): Promise<RetroAction[] | null>
   setRetroActions(teamId: string, data: RetroAction[]): Promise<void>
+  /** Phase 4: delete one key; resolves true iff a value existed. */
+  deleteKey(key: string): Promise<boolean>
+  getTeamRegistry(): Promise<TeamRegistryEntry[] | null>
+  setTeamRegistry(entries: TeamRegistryEntry[]): Promise<void>
+  getLatestHealth(teamId: string): Promise<HealthScore | null>
+  setLatestHealth(teamId: string, data: HealthScore): Promise<void>
 }
 
 export function createForgeStorage(
@@ -153,6 +167,26 @@ export function createForgeStorage(
     getRetroActions: (teamId) => read(retroActionsKey(teamId), RetroActionArraySchema),
     setRetroActions: (teamId, data) =>
       write(retroActionsKey(teamId), RetroActionArraySchema, data, 'setRetroActions'),
+    async deleteKey(key) {
+      try {
+        const existing = await client.get(key)
+        if (existing === null || existing === undefined) return false
+        await client.delete(key)
+        return true
+      } catch (err) {
+        throw new StorageError(
+          `Storage deleteKey failed for key ${key}: ${err instanceof Error ? err.message : String(err)}`,
+          key,
+          'deleteKey',
+        )
+      }
+    },
+    getTeamRegistry: () => read(ORG_TEAMS_KEY, TeamRegistrySchema),
+    setTeamRegistry: (entries) =>
+      write(ORG_TEAMS_KEY, TeamRegistrySchema, entries, 'setTeamRegistry'),
+    getLatestHealth: (teamId) => read(healthLatestKey(teamId), HealthScoreSchema),
+    setLatestHealth: (teamId, data) =>
+      write(healthLatestKey(teamId), HealthScoreSchema, data, 'setLatestHealth'),
   }
 }
 

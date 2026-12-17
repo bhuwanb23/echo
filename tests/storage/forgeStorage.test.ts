@@ -5,7 +5,7 @@ import type {
   IssueIndexValue,
   RetroAction,
 } from '../../src/types/index.js'
-import { createDefaultTeamConfig } from '../../src/types/index.js'
+import { createDefaultTeamConfig, HealthScoreSchema } from '../../src/types/index.js'
 import { StorageError } from '../../src/utils/errors.js'
 
 import { FakeStorageClient } from '../api/fakes.js'
@@ -136,6 +136,9 @@ describe('forgeStorage wrapper (§2.4 — 14 methods)', () => {
       set: async () => {
         throw 42
       },
+      delete: async () => {
+        throw 42
+      },
     })
     await expect(throwing.getSnapshot('horizon', '45')).resolves.toBeNull()
     await expect(
@@ -145,5 +148,57 @@ describe('forgeStorage wrapper (§2.4 — 14 methods)', () => {
       operation: 'setConfig',
       message: expect.stringContaining('42'),
     })
+  })
+})
+
+describe('forgeStorage Phase 4 additions (delete / registry / health)', () => {
+  it('deleteKey returns true when a value existed, false when missing', async () => {
+    const client = new FakeStorageClient()
+    const storage = createForgeStorage(client)
+    await expect(storage.deleteKey('echo:config:horizon')).resolves.toBe(false)
+    await storage.setConfig('horizon', createDefaultTeamConfig('horizon', 7))
+    await expect(storage.deleteKey('echo:config:horizon')).resolves.toBe(true)
+    await expect(storage.getConfig('horizon')).resolves.toBeNull()
+    await expect(storage.deleteKey('echo:config:horizon')).resolves.toBe(false)
+  })
+
+  it('deleteKey failures surface StorageError with key + operation', async () => {
+    const client = new FakeStorageClient()
+    client.failDelete = true
+    client.data.set('echo:config:horizon', { stub: true })
+    const storage = createForgeStorage(client)
+    await expect(storage.deleteKey('echo:config:horizon')).rejects.toMatchObject({
+      key: 'echo:config:horizon',
+      operation: 'deleteKey',
+    })
+    await expect(storage.deleteKey('echo:config:horizon')).rejects.toBeInstanceOf(StorageError)
+  })
+
+  it('team registry round-trips; corrupt value reads as null', async () => {
+    const client = new FakeStorageClient()
+    const storage = createForgeStorage(client)
+    await expect(storage.getTeamRegistry()).resolves.toBeNull()
+    const entries = [
+      { teamId: 'horizon', teamName: 'Horizon Squad' },
+      { teamId: 'platform', teamName: '' },
+    ]
+    await storage.setTeamRegistry(entries)
+    await expect(storage.getTeamRegistry()).resolves.toEqual(entries)
+    client.data.set('echo:org:teams', { bogus: true })
+    await expect(storage.getTeamRegistry()).resolves.toBeNull()
+  })
+
+  it('latest health round-trips under the health key', async () => {
+    const client = new FakeStorageClient()
+    const storage = createForgeStorage(client)
+    const health = HealthScoreSchema.parse({
+      teamId: 'horizon',
+      score: 80,
+      breakdown: [],
+      computedAt: ISO,
+    })
+    await storage.setLatestHealth('horizon', health)
+    await expect(storage.getLatestHealth('horizon')).resolves.toEqual(health)
+    expect(client.data.has('echo:team:horizon:health:latest')).toBe(true)
   })
 })
