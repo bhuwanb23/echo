@@ -118,3 +118,24 @@ All 12 Phase 0 action stubs replaced with Zod-validated handlers (input parsed o
 
 ### Next
 Scheduler scanning (Phase 5: who calls snapshot/pattern refresh on a cadence) → UI panels (Phase 6) → demo seeder implementation behind the `seedDemoData` stub (Phase 7).
+
+---
+
+## Phase 5 — Scheduled Trigger / Sprint Scanner (implemented)
+
+Hourly scanner in [src/scheduled/scanner.ts](src/scheduled/scanner.ts) replacing the Phase 0 stub; manifest already declared the `scheduledTrigger` (verified mapping `src/scheduled/scanner.sprintScanner` — the spec's `avi:scheduler:recurring` is pre-verification naming, **no manifest change**). Factory convention matches the actions (`createScannerHandler(deps?)` with injectable storage/transport/clock/`sleep`); the manifest-bound `sprintScanner` wires production defaults.
+
+- **Enumeration (decision):** spec §5.1's `echo:config:*` pattern scan is impossible (storage has no scan — `kvs.query` needs indexed entities). Teams come from the Phase 4 registry (`echo:org:teams`); each entry's config is loaded and skipped when missing or `enabled: false` (both fields already existed — no schema change).
+- **Sprint boundary (§5.2):** `listSprints(boardId, {state: 'closed'})`; latest valid `completeDate` wins; in-window iff `ts > now - 90_000_000` (25h = 24h + 1h slack, strict boundary). Missing/unparseable `completeDate` ignored. **Idempotency:** an existing snapshot for that sprint skips the team — this is what makes the 25h overlap safe across hourly runs; sprints older than the window are never backfilled (out of scope).
+- **Pipeline reuse:** a newly closed sprint invokes the Phase 4 `snapshotSprint` handler in-process (build + persist, pattern refresh over `sprintLookback`, resolver rebuild), then the `teamHealth` handler (persists latest health with previous-score trend) — no duplicated pipeline logic. Per-team failures are caught, logged with context, and never stop later teams; `sleep(500)` between team iterations (injectable; tests record calls).
+- **Step j proactive notification (research outcome):** verified against live Forge docs (Context7, Dec 2026) — **no backend send mechanism exists**. `rovo.open` (`@forge/bridge`) is a UI API requiring a live user session, and scheduled functions run with `principal: undefined`; the in-app notifications guidance covers UI background scripts, not scheduled sends. So the fallback stub shipped: `buildRespondNotification` (pure, exported) composes the RESPOND payload (health, active-pattern summary, forecast) addressed to `config.scrumMasterAccountId`; the scanner logs it (`echo.proactive.respond`) and persists a `NotificationRecord` at `echo:team:{teamId}:notification:latest` (new type in `src/types/notification.ts`, new key + `getLatestNotification/setLatestNotification` on `ForgeStorage`). Null Scrum Master → logged skip, nothing persisted. Delivery is best-effort isolated — notification failures never fail the scan. A Phase 6 UI surface could later deliver the record (e.g. `rovo.open` with the stored message as prompt).
+
+### Verified (Phase 5, Node v24.6.0)
+- `tsc --noEmit` backend ✅ frontend ✅
+- Vitest **177/177** ✅ (27 files): +12 tests — boundary helper (max-selection, strict 25h edge ±1ms, null/invalid dates), empty-registry early exit, missing/disabled skips, out-of-window skip, snapshot-exists skip with zero build calls, happy path (snapshot + health + resolver index + notification record persisted), null-Scrum-Master skip, failure isolation across teams, inter-team `sleep(500)`; plus notification storage round-trip/corrupt→null.
+- Coverage gates ✅: engine **100%**; api ≥85 (93.4 stmts / 86.15 branches); storage **100%** stmts. `src/scheduled/**` ungated like actions.
+- `pnpm build` ✅. Artifacts cleaned after.
+- `pnpm lint` ⚠️ still blocked by pre-existing missing `eslint.config.js`/`.prettierrc` (unchanged — not claimed passing). `forge lint` still blocked (Node ^24.22.1+ required vs local 24.6.0, placeholder `app.id`).
+
+### Next
+UI panels (Phase 6 — including a possible delivery surface for the persisted notification record) → demo seeder implementation behind the `seedDemoData` stub (Phase 7).

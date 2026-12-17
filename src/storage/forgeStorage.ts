@@ -4,6 +4,7 @@ import type {
   DetectedPattern,
   HealthScore,
   IssueIndexValue,
+  NotificationRecord,
   ResolverIndex,
   RetroAction,
   SprintSnapshot,
@@ -14,6 +15,7 @@ import {
   DetectedPatternSchema,
   HealthScoreSchema,
   IssueIndexValueSchema,
+  NotificationRecordSchema,
   ResolverIndexSchema,
   RetroActionSchema,
   SprintSnapshotSchema,
@@ -25,6 +27,7 @@ import { log } from '../utils/logger.js'
 import {
   healthLatestKey,
   issueIndexKey,
+  notificationLatestKey,
   ORG_RESOLVER_INDEX_KEY,
   ORG_TEAMS_KEY,
   patternsHistoryKey,
@@ -91,6 +94,8 @@ export interface ForgeStorage {
   setTeamRegistry(entries: TeamRegistryEntry[]): Promise<void>
   getLatestHealth(teamId: string): Promise<HealthScore | null>
   setLatestHealth(teamId: string, data: HealthScore): Promise<void>
+  getLatestNotification(teamId: string): Promise<NotificationRecord | null>
+  setLatestNotification(teamId: string, data: NotificationRecord): Promise<void>
 }
 
 export function createForgeStorage(
@@ -187,6 +192,10 @@ export function createForgeStorage(
     getLatestHealth: (teamId) => read(healthLatestKey(teamId), HealthScoreSchema),
     setLatestHealth: (teamId, data) =>
       write(healthLatestKey(teamId), HealthScoreSchema, data, 'setLatestHealth'),
+    getLatestNotification: (teamId) =>
+      read(notificationLatestKey(teamId), NotificationRecordSchema),
+    setLatestNotification: (teamId, data) =>
+      write(notificationLatestKey(teamId), NotificationRecordSchema, data, 'setLatestNotification'),
   }
 }
 

@@ -12,6 +12,7 @@
  *   echo:issue-index:{issueKey}                 → IssueIndexValue
  *   echo:org:teams                              → TeamRegistryEntry[]
  *   echo:team:{teamId}:health:latest            → HealthScore
+ *   echo:team:{teamId}:notification:latest      → NotificationRecord
  */
 
 export const sprintSnapshotKey = (teamId: string, sprintId: string): string =>
@@ -39,3 +40,7 @@ export const ORG_TEAMS_KEY = 'echo:org:teams'
 /** Phase 4: most recent HealthScore per team (previous-score trend source). */
 export const healthLatestKey = (teamId: string): string =>
   `echo:team:${teamId}:health:latest`
+
+/** Phase 5: most recent proactive RESPOND notification per team. */
+export const notificationLatestKey = (teamId: string): string =>
+  `echo:team:${teamId}:notification:latest`

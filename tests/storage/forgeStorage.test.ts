@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createForgeStorage } from '../../src/storage/forgeStorage.js'
 import type {
   IssueIndexValue,
+  NotificationRecord,
   RetroAction,
 } from '../../src/types/index.js'
 import { createDefaultTeamConfig, HealthScoreSchema } from '../../src/types/index.js'
@@ -186,6 +187,27 @@ describe('forgeStorage Phase 4 additions (delete / registry / health)', () => {
     await expect(storage.getTeamRegistry()).resolves.toEqual(entries)
     client.data.set('echo:org:teams', { bogus: true })
     await expect(storage.getTeamRegistry()).resolves.toBeNull()
+  })
+
+  it('latest notification round-trips; corrupt value reads as null', async () => {
+    const client = new FakeStorageClient()
+    const storage = createForgeStorage(client)
+    await expect(storage.getLatestNotification('horizon')).resolves.toBeNull()
+    const record: NotificationRecord = {
+      teamId: 'horizon',
+      recipientAccountId: 'sm-1',
+      sprintId: '45',
+      createdAt: ISO,
+      healthScore: 82,
+      predictedCompletionRate: 75,
+      activePatterns: [{ patternId: 'velocity-decay', severity: 'high', trend: 'worsening' }],
+      message: 'ECHO: sprint 45 closed for horizon. Health 82/100.',
+    }
+    await storage.setLatestNotification('horizon', record)
+    await expect(storage.getLatestNotification('horizon')).resolves.toEqual(record)
+    expect(client.data.has('echo:team:horizon:notification:latest')).toBe(true)
+    client.data.set('echo:team:horizon:notification:latest', { bogus: true })
+    await expect(storage.getLatestNotification('horizon')).resolves.toBeNull()
   })
 
   it('latest health round-trips under the health key', async () => {
