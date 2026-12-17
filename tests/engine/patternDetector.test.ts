@@ -115,9 +115,12 @@ describe('P1 — recurring external blocker', () => {
   })
 
   it('severity tiers: 4/8 high with worsening trend, 3/8 medium, 2/8 no fire', () => {
+    const counts = [1, 0, 1, 0, 2, 2, 0, 0]
     const high = detectPatterns(
       sprintSeries(8, (i) => ({
-        externalBlockers: i < 4 ? [blocker('PROJ-1')] : [blocker('PROJ-1'), blocker('PROJ-2')],
+        externalBlockers: Array.from({ length: counts[i] as number }, (_, k) =>
+          blocker(`PROJ-${k + 1}`),
+        ),
       })),
       BASE,
       [],
@@ -359,6 +362,7 @@ describe('P5 — bottleneck person', () => {
         issueDetail({ key: 'PROJ-3', resolverAccountId: null, externalBlockerTeamId: 'auth', completedAt: end }),
         issueDetail({ key: 'PROJ-4', resolverAccountId: 'acc-2', externalBlockerTeamId: null, completedAt: end }),
         issueDetail({ key: 'PROJ-5', resolverAccountId: 'acc-1', externalBlockerTeamId: 'auth', completedAt: null }),
+        issueDetail({ key: 'PROJ-8', resolverAccountId: 'acc-1', completedAt: null, statusHistory: [] }),
       ]
       return {
         issues: [viaField, ...(viaRecords ? [viaRecords] : []), ...distractors],
@@ -372,6 +376,26 @@ describe('P5 — bottleneck person', () => {
     expect(bottleneck[0]?.affectedActors).toEqual(['acc-1'])
     expect(bottleneck[0]?.severity).toBe('critical')
     expect(bottleneck[0]?.sprintCount).toBe(4)
+  })
+
+  it('fires with zero-count sprints inside the window (trendDetail halves)', () => {
+    const snapshots = sprintSeries(5, (i) =>
+      i % 2 === 0
+        ? {
+            issues: [
+              issueDetail({
+                resolverAccountId: 'acc-1',
+                externalBlockerTeamId: 'auth',
+                completedAt: seriesDates(i).endDate,
+              }),
+            ],
+            completedIssueKeys: ['PROJ-1'],
+          }
+        : {},
+    )
+    const pattern = byPatternAndActor(detectPatterns(snapshots, BASE, [], ISO), 'bottleneck-person')[0]
+    expect(pattern?.sprintCount).toBe(3)
+    expect(pattern?.trendDetail).toEqual({ firstHalfCount: 1, secondHalfCount: 2 })
   })
 
   it('does not fire below the sprint threshold', () => {
@@ -396,8 +420,8 @@ describe('P5 — bottleneck person', () => {
 describe('P6 — carry-over cascade', () => {
   it('fires per issue by streak length (3 medium / 4 high / 6 critical), ignores resets', () => {
     const carried: Record<string, number[]> = {
-      'PROJ-9': [1, 2, 3],
-      'PROJ-8': [0, 1, 2, 3],
+      'PROJ-9': [1, 2],
+      'PROJ-8': [0, 1, 2],
       'PROJ-7': [0, 1, 2, 3, 4],
       'PROJ-6': [0, 3],
       'PROJ-Z': [5, 6, 7],
@@ -437,15 +461,29 @@ describe('P7 — late completion clustering', () => {
       const late = lateCounts[i] as number
       for (let k = 0; k < total; k += 1) {
         const isLate = k < late
+        const doneTs = isLate ? lateTs : earlyTs
         issues.push(
           issueDetail({
             key: `PROJ-${k + 1}`,
-            completedAt: isLate ? lateTs : earlyTs,
+            completedAt: doneTs,
             // First late issue of sprint 2 exercises the completedAt fallback.
+            // Non-late issues carry an In Progress → Done history.
             statusHistory:
               k === 0 && i === 2
                 ? []
-                : [{ status: 'Done', timestamp: isLate ? lateTs : earlyTs }],
+                : [
+                    ...(isLate
+                      ? []
+                      : [
+                          {
+                            status: 'In Progress',
+                            timestamp: new Date(
+                              Date.parse(startDate) + 3_600_000,
+                            ).toISOString(),
+                          },
+                        ]),
+                    { status: 'Done', timestamp: doneTs },
+                  ],
           }),
         )
       }

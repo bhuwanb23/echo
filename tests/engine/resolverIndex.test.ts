@@ -30,6 +30,12 @@ function makeTransport(): FakeTransport {
             data: { teamworkGraph_userManager: { accountId: 'mgr-1', displayName: 'Boss' } },
           })
         }
+        if (accountId === 'acc-2') {
+          return jsonResponse({
+            data: { teamworkGraph_userManager: { accountId: 'mgr-2' } },
+          })
+        }
+        if (accountId === 'acc-4') throw new Error('manager lookup down')
         return jsonResponse({ data: { teamworkGraph_userManager: null } })
       }
       if (query.includes('EchoTeamActiveProjects')) {
@@ -61,12 +67,12 @@ function buildSnapshots() {
       return {
         issues: [
           issueDetail({
-            key: 'PROJ-1',
+            key: 'PROJ-3',
             resolverAccountId: 'acc-1',
-            completedAt: '2026-01-15T09:00:00.000Z',
+            completedAt: '2026-01-10T09:00:00.000Z',
             addedAt: '2026-01-05T09:00:00.000Z',
-            labels: ['backend', 'api'],
-            components: ['API', 'DB'],
+            labels: ['backend', 'zeta', 'alpha', 'mid', 'extra', 'more'],
+            components: ['API'],
           }),
           issueDetail({
             key: 'PROJ-9',
@@ -86,21 +92,27 @@ function buildSnapshots() {
           }),
           issueDetail({ key: 'PROJ-6', resolverAccountId: null, completedAt: '2026-01-12T09:00:00.000Z' }),
         ],
-        completedIssueKeys: ['PROJ-1', 'PROJ-9', 'PROJ-8', 'PROJ-6'],
+        completedIssueKeys: ['PROJ-3', 'PROJ-9', 'PROJ-8', 'PROJ-6'],
       }
     }
     return {
       issues: [
         issueDetail({
-          key: 'PROJ-3',
+          key: 'PROJ-1',
           resolverAccountId: 'acc-1',
-          completedAt: '2026-01-10T09:00:00.000Z',
+          completedAt: '2026-01-15T09:00:00.000Z',
           addedAt: '2026-01-05T09:00:00.000Z',
-          labels: ['backend', 'zeta', 'alpha', 'mid', 'extra', 'more'],
-          components: ['API'],
+          labels: ['backend', 'api'],
+          components: ['API', 'DB'],
+        }),
+        issueDetail({
+          key: 'PROJ-12',
+          resolverAccountId: 'acc-4',
+          completedAt: '2026-01-11T09:00:00.000Z',
+          addedAt: '2026-01-05T09:00:00.000Z',
         }),
       ],
-      completedIssueKeys: ['PROJ-3'],
+      completedIssueKeys: ['PROJ-1', 'PROJ-12'],
     }
   })
 }
@@ -109,29 +121,35 @@ describe('buildResolverIndex (§3.3)', () => {
   it('aggregates resolvers with enrichment and fallbacks', async () => {
     const index = await buildResolverIndex(buildSnapshots(), { transport: makeTransport() })
 
-    expect(Object.keys(index).sort()).toEqual(['acc-1', 'acc-2'])
+    expect(Object.keys(index).sort()).toEqual(['acc-1', 'acc-2', 'acc-4'])
     const ana = index['acc-1'] as ResolverRecord
     expect(ana.displayName).toBe('Ana One')
     expect(ana.teamId).toBe('horizon')
     expect(ana.managerId).toBe('mgr-1')
     expect(ana.managerName).toBe('Boss')
-    expect(ana.resolvedIssueKeys).toEqual(['PROJ-1', 'PROJ-3'])
-    // (10 days + 5 days) / 2
+    expect(ana.resolvedIssueKeys).toEqual(['PROJ-3', 'PROJ-1'])
+    // (5 days + 10 days) / 2
     expect(ana.avgResolutionDays).toBeCloseTo(7.5)
-    // latest completedAt wins even though the later sprint holds an earlier date
+    // later completion processed after the accumulator exists → max wins
     expect(ana.lastResolvedAt).toBe('2026-01-15T09:00:00.000Z')
     expect(ana.topLabels).toEqual(['backend', 'alpha', 'api', 'extra', 'mid'])
     expect(ana.topComponents).toEqual(['API', 'DB'])
 
     const two = index['acc-2'] as ResolverRecord
-    // display-name lookup threw → accountId fallback; manager null
+    // display-name lookup threw → accountId fallback; manager has no displayName
     expect(two.displayName).toBe('acc-2')
-    expect(two.managerId).toBeNull()
+    expect(two.managerId).toBe('mgr-2')
     expect(two.managerName).toBeNull()
     expect(two.teamId).toBe('platform')
     // PROJ-9 skipped (completedAt null); PROJ-8 clamped days 0
     expect(two.resolvedIssueKeys).toEqual(['PROJ-8'])
     expect(two.avgResolutionDays).toBe(0)
+
+    // acc-4: manager lookup throws → caught, manager fields null; unknown team
+    const four = index['acc-4'] as ResolverRecord
+    expect(four.managerId).toBeNull()
+    expect(four.managerName).toBeNull()
+    expect(four.teamId).toBe('unknown')
   })
 
   it('empty input builds an empty index (also with the default transport)', async () => {
@@ -233,10 +251,18 @@ describe('matchResolvers (§3.3 scoring)', () => {
 
   it('returns top 5 and falls back to fastest resolvers when all scores are 0', async () => {
     const index: ResolverIndex = {}
-    for (let k = 6; k >= 1; k -= 1) {
-      index[`acc-${k}`] = record({
-        accountId: `acc-${k}`,
-        avgResolutionDays: k,
+    const avgs: Record<string, number> = {
+      'acc-1': 1,
+      'acc-2': 2,
+      'acc-3': 3,
+      'acc-4': 3,
+      'acc-5': 3,
+      'acc-6': 9,
+    }
+    for (const [accountId, avg] of Object.entries(avgs)) {
+      index[accountId] = record({
+        accountId,
+        avgResolutionDays: avg,
         lastResolvedAt: '2026-01-01T09:00:00.000Z',
       })
     }

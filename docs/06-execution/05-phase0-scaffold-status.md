@@ -67,3 +67,30 @@ All external responses Zod-parsed at the boundary; a `ForgeTransport` seam (`src
 
 ### Next
 Snapshot builder (consumes these clients) → pattern rules → resolver index → seeder → agent/UI wiring.
+
+---
+
+## Phase 3 — Core Engine Layer (implemented)
+
+All engine modules are pure functions over Phase 1 types + Phase 2 client seams (transport/storage injected); the only I/O is in `buildSnapshot`/`buildResolverIndex` enrichment calls. Engine coverage gate stays **100%** (all metrics met).
+
+- **Prereq deltas:** `jiraAgile.getSprint(boardId, sprintId)` (§3.1 Step 1 had no client fn); `jiraRest` changelog entries now capture `author` (tolerated absent); stored `IssueDetail` gains `labels`/`components` (default `[]`, fed by builder — decision confirmed in plan Q&A; no prod snapshots exist, no migration); new `src/types/forecast.ts` (`SprintForecast`, percent scale 0–100, unlike `completionRate` 0–1).
+- **Trend calculator** (`src/engine/trendCalculator.ts`, §3.6): `computeTrend(values, windowSize=4)` — recent-vs-prior window means, ±10% band, prior-0 → `'new'`.
+- **Snapshot builder** (`src/engine/snapshotBuilder.ts`, §3.1): `buildSnapshot({teamId, teamName, boardId, sprintId, config}, transport?)` — sprint metadata → paginated issues → per-issue changelog (`statusHistory`, Done transition + author, Sprint-change author) → classification (planned = created < start+24h; completed = done-status AND Done transition ≤ `completeDate ?? endDate`; carried = not completed in a closed sprint; external blocker = `'is blocked by'` link to a different project prefix, assignee via one cached `getIssueDetail` per blocker) → graph enrichment via never-throwing `resolveTeamAttribution` (cached per account) → metrics (velocity per `config.velocityMetric`; `completionRate` = completed/planned clamped to [0,1]; `completionTiming` buckets: early = first third, late = final `lateWindowPercent`, middle between). `persistSnapshot(storage, snapshot)` writes snapshot + minimal issue-index pointers (`patternIds: [], entries: []` — entries need a `patternId`, enriched in a later phase).
+- **Pattern detector** ([src/engine/patternDetector.ts](src/engine/patternDetector.ts), §3.2): stub replaced. Signature `detectPatterns(snapshots, config, retroActions = [], detectedAt = now): DetectedPattern[]`; inputs sorted by `startDate` on a copy; every output Zod-parsed. Severity formula per spec (critical ≥ .75 / high ≥ .5 / medium ≥ minSprints/total) except P3 (forced critical), P4 (drop magnitude), P6 (streak length), P8 (distinct-team shaping) as specified. P2 emits separate team-level and individual-level instances; P3 recomputes per-sprint pattern presence for the 2 sprints after the action's sprint; P5 counts sprints where a resolver completed externally-blocked work (via `externalBlockerTeamId` or blocker-record membership); P6 tracks consecutive carry-over pairs (carried in N + planned in N+1, streak = pairs+1).
+- **Resolver index** (`src/engine/resolverIndex.ts`, §3.3): decision confirmed in plan Q&A — snapshots-in builder, no storage scan (enumeration belongs to the action phase; the Phase 2 storage seam has no scan). `buildResolverIndex(snapshots, {transport?})` aggregates completed issues (resolver + `completedAt` required), avg resolution days (negative clamped to 0), top-5 labels/components (frequency, alphabetical tie-break), enrichment via `resolveTeamAttribution` + `getUserDisplayName`/`getUserManager` (failures degrade to accountId/null). `matchResolvers` implements the spec scoring (+3/+3/+2/+1/+1, project fetch failures degrade to no-match, deterministic tie-breaks) with the zero-score fallback (5 fastest). Spec input `blockerTeamId` is accepted but unused by the formula — flagged for the action phase.
+- **Forecast** (`src/engine/forecast.ts`, §3.5): baseline = mean `completionRate`×100 over last 8; penalties/bonuses per **active** instance; clamp [5, 95]; confidence by snapshot count.
+- **Health score** (§3.4): already implemented in Phase 1 (`computeTeamHealth`); Phase 1 tests already cover the spec formula (severity penalties, trend modifiers, clamp, active-only breakdown) — no code change, verified by parity.
+
+### Operationalizations chosen where the spec was ambiguous
+Injector identity = first Sprint-field changelog author, fallback reporter · blocker project comparison via issue-key prefix · `completionTiming` bucket boundaries (above) · P5/P8 severity shaping · builder-time empty issue-index entries · forecast percent scale · P4 trend fallback `'worsening'` when <6 snapshots (no prior-3 slope) · resolver `blockerTeamId` input unused.
+
+### Verified (Phase 3, Node v24.6.0)
+- `tsc --noEmit` backend ✅ frontend ✅
+- Vitest **133/133** ✅ (21 files): trend/forecast/snapshot-builder/detector(22)/resolver suites + updated api (`getSprint`, changelog author) and types (labels/components defaults) tests
+- Coverage gates ✅: engine **100%** all metrics; api ≥85 (93.4 stmts / 85.64 branches); storage ≥90
+- `pnpm build` ✅ (backend esbuild incl. new engine modules with Forge externals; Vite frontend). Artifacts cleaned after.
+- `pnpm lint` ⚠️ still blocked by pre-existing missing `eslint.config.js`/`.prettierrc` (unchanged — not claimed passing). `forge lint` still blocked (Node ^24.22.1+ required, placeholder `app.id`).
+
+### Next
+Action/scheduler wiring (who calls build → detect → persist, snapshot enumeration across teams for the resolver builder) → seeder → agent/SKILL/MCP + UI panels.

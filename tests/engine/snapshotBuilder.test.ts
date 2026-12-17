@@ -134,6 +134,17 @@ const ISSUES: RawIssue[] = [
   },
   { key: 'PROJ-10', fields: {} },
   {
+    key: 'PROJ-12',
+    fields: {
+      summary: 'Blocked three',
+      status: { name: 'Open' },
+      assignee: { accountId: 'acc-8' },
+      reporter: { accountId: 'acc-8' },
+      created: '2026-11-30T09:00:00.000Z',
+      issuelinks: [{ type: { name: 'is blocked by' }, inwardIssue: { key: 'AUTH-9' } }],
+    },
+  },
+  {
     key: 'PROJ-11',
     fields: {
       summary: 'Middle done',
@@ -278,6 +289,7 @@ describe('buildSnapshot (§3.1)', () => {
       'PROJ-6',
       'PROJ-7',
       'PROJ-8',
+      'PROJ-12',
       'PROJ-11',
     ])
     expect(snapshot.injectedIssueKeys).toEqual(['PROJ-3', 'PROJ-4', 'PROJ-9', 'PROJ-10'])
@@ -291,9 +303,10 @@ describe('buildSnapshot (§3.1)', () => {
       'PROJ-8',
       'PROJ-9',
       'PROJ-10',
+      'PROJ-12',
     ])
     expect(snapshot.velocity).toBe(7)
-    expect(snapshot.completionRate).toBeCloseTo(3 / 7)
+    expect(snapshot.completionRate).toBeCloseTo(3 / 8)
     expect(snapshot.completionTiming).toEqual({
       earlyCount: 1,
       middleCount: 1,
@@ -312,6 +325,13 @@ describe('buildSnapshot (§3.1)', () => {
       },
       {
         issueKey: 'PROJ-8',
+        blockerAccountId: 'acc-dana',
+        blockerTeamId: 'auth',
+        blockerTeamName: 'Auth Squad',
+        detectedAt: COMPLETE,
+      },
+      {
+        issueKey: 'PROJ-12',
         blockerAccountId: 'acc-dana',
         blockerTeamId: 'auth',
         blockerTeamName: 'Auth Squad',
