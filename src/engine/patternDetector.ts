@@ -71,7 +71,8 @@ function severityForRatio(
   total: number,
   config: TeamConfig,
 ): PatternSeverity {
-  const ratio = total === 0 ? 0 : matchCount / total
+  // Callers guarantee total > 0 (empty input returns early).
+  const ratio = matchCount / total
   if (ratio >= config.thresholds.criticalSprintRatio) return 'critical'
   if (ratio >= config.thresholds.highSprintRatio) return 'high'
   return 'medium'
@@ -140,9 +141,9 @@ function carryPairKeysAt(
   snapshots: readonly SprintSnapshot[],
   index: number,
 ): Set<string> {
-  const current = snapshots[index]
+  const current = snapshots[index] as SprintSnapshot
   const next = snapshots[index + 1]
-  if (current === undefined || next === undefined) return new Set()
+  if (next === undefined) return new Set()
   const plannedNext = new Set(next.plannedIssueKeys)
   return new Set(current.carriedOverIssueKeys.filter((key) => plannedNext.has(key)))
 }
@@ -208,7 +209,7 @@ export function detectPatterns(
   const blockerSeries = new Map<string, number[]>()
   const blockerTeamNames = new Map<string, string>()
   const blockerActors = new Map<string, Map<string, string>>()
-  for (const snapshot of snapshots) {
+  snapshots.forEach((snapshot, idx) => {
     const perSprint = new Map<string, number>()
     for (const record of snapshot.externalBlockers) {
       if (record.blockerTeamId === UNKNOWN_TEAM) continue
@@ -222,11 +223,10 @@ export function detectPatterns(
     }
     for (const [teamId, count] of perSprint) {
       const series = blockerSeries.get(teamId) ?? snapshots.map(() => 0)
-      const idx = snapshots.indexOf(snapshot)
       series[idx] = count
       blockerSeries.set(teamId, series)
     }
-  }
+  })
   for (const [teamId, series] of blockerSeries) {
     const firedIdx = series.flatMap((count, i) => (count > 0 ? [i] : []))
     if (firedIdx.length < minSprints) continue
@@ -254,7 +254,7 @@ export function detectPatterns(
       firstHalfCount: split.first,
       secondHalfCount: split.second,
       actionPath: {
-        people: [...(blockerActors.get(teamId)?.entries() ?? [])].map(([accountId, name]) => ({
+        people: [...(blockerActors.get(teamId) as Map<string, string>).entries()].map(([accountId, name]) => ({
           accountId,
           name,
           role: 'external-blocker',

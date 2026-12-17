@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getSprintIssues, listBoards, listSprints } from '../../src/api/jiraAgile.js'
+import { getSprint, getSprintIssues, listBoards, listSprints } from '../../src/api/jiraAgile.js'
 import { ApiError } from '../../src/utils/errors.js'
 
 import { FakeTransport, jsonResponse } from './fakes.js'
@@ -58,6 +58,30 @@ describe('listSprints', () => {
     const sprints = await listSprints(7, { state: 'closed' }, transport)
     expect(sprints[0]?.id).toBe(45)
     expect(transport.jiraCalls[0]).toContain('/board/7/sprint')
+  })
+})
+
+describe('getSprint', () => {
+  it('fetches one sprint by board + sprint id', async () => {
+    const transport = new FakeTransport({
+      jira: async (path) => {
+        expect(path).toBe('/rest/agile/1.0/board/7/sprint/45')
+        return jsonResponse({
+          id: 45,
+          name: 'Sprint 45',
+          state: 'closed',
+          startDate: '2026-12-01T09:00:00.000Z',
+          endDate: '2026-12-15T09:00:00.000Z',
+          completeDate: '2026-12-15T10:00:00.000Z',
+          boardId: 7,
+        })
+      },
+    })
+    const sprint = await getSprint(7, 45, transport)
+    expect(sprint.name).toBe('Sprint 45')
+    expect(sprint.state).toBe('closed')
+    expect(sprint.completeDate).toBe('2026-12-15T10:00:00.000Z')
+    expect(transport.jiraCalls).toHaveLength(1)
   })
 })
 

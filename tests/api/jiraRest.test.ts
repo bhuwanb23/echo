@@ -30,6 +30,30 @@ describe('getIssueChangelog', () => {
     const entries = await getIssueChangelog('PROJ-1', transport)
     expect(entries[0]?.items[1]?.fromString).toBeNull()
     expect(entries[0]?.items[0]?.toString).toBe('Done')
+    expect(entries[0]?.author).toBeUndefined()
+  })
+
+  it('captures the changelog author when present (Phase 3 attribution)', async () => {
+    const transport = new FakeTransport({
+      jira: async () =>
+        jsonResponse({
+          values: [
+            {
+              created: '2026-12-05T10:00:00.000Z',
+              author: { accountId: 'acc-pm', displayName: 'Priya' },
+              items: [{ field: 'Sprint', fromString: null, toString: 'Sprint 45' }],
+            },
+            {
+              created: '2026-12-06T10:00:00.000Z',
+              author: {},
+              items: [{ field: 'status', fromString: 'Open', toString: 'Done' }],
+            },
+          ],
+        }),
+    })
+    const entries = await getIssueChangelog('PROJ-3', transport)
+    expect(entries[0]?.author).toEqual({ accountId: 'acc-pm', displayName: 'Priya' })
+    expect(entries[1]?.author?.accountId).toBeUndefined()
   })
 })
 

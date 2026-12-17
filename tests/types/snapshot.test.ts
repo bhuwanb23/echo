@@ -29,6 +29,16 @@ describe('SprintSnapshotSchema', () => {
     expect(() => SprintSnapshotSchema.parse(validSnapshot({ startDate: 'Dec 1 2026' }))).toThrow()
   })
 
+  it('defaults issue labels/components to [] when absent (Phase 3 fields)', () => {
+    const raw = validSnapshot()
+    const issue = raw.issues[0] as Record<string, unknown>
+    delete issue['labels']
+    delete issue['components']
+    const parsed = SprintSnapshotSchema.parse(raw)
+    expect(parsed.issues[0]?.labels).toEqual([])
+    expect(parsed.issues[0]?.components).toEqual([])
+  })
+
   it('accepts an active sprint (completedAt null)', () => {
     expect(SprintSnapshotSchema.parse(validSnapshot({ completedAt: null })).completedAt).toBeNull()
   })

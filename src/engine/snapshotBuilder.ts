@@ -52,7 +52,8 @@ interface SprintChange {
 }
 
 function projectKeyOf(issueKey: string): string {
-  return issueKey.split('-')[0] ?? issueKey
+  const dash = issueKey.indexOf('-')
+  return dash === -1 ? issueKey : issueKey.slice(0, dash)
 }
 
 function statusHistoryOf(entries: readonly ChangelogEntry[]): StatusChange[] {

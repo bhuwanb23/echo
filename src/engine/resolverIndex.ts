@@ -58,8 +58,7 @@ function topFive(counts: Map<string, number>): string[] {
   return [...counts.entries()]
     .sort((a, b) => {
       if (b[1] !== a[1]) return b[1] - a[1]
-      if (a[0] < b[0]) return -1
-      return a[0] > b[0] ? 1 : 0
+      return a[0].localeCompare(b[0])
     })
     .slice(0, 5)
     .map(([key]) => key)
@@ -189,8 +188,7 @@ export async function matchResolvers(
     if (a.record.avgResolutionDays !== b.record.avgResolutionDays) {
       return a.record.avgResolutionDays - b.record.avgResolutionDays
     }
-    if (a.record.accountId < b.record.accountId) return -1
-    return a.record.accountId > b.record.accountId ? 1 : 0
+    return a.record.accountId.localeCompare(b.record.accountId)
   }
   scored.sort(byScoreThenSpeed)
 
@@ -202,8 +200,7 @@ export async function matchResolvers(
         if (a.record.avgResolutionDays !== b.record.avgResolutionDays) {
           return a.record.avgResolutionDays - b.record.avgResolutionDays
         }
-        if (a.record.accountId < b.record.accountId) return -1
-        return a.record.accountId > b.record.accountId ? 1 : 0
+        return a.record.accountId.localeCompare(b.record.accountId)
       })
       .slice(0, 5)
   }
