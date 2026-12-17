@@ -7,6 +7,7 @@ import type {
   NotificationRecord,
   ResolverIndex,
   RetroAction,
+  ScannerStatus,
   SprintSnapshot,
   TeamConfig,
   TeamRegistryEntry,
@@ -18,6 +19,7 @@ import {
   NotificationRecordSchema,
   ResolverIndexSchema,
   RetroActionSchema,
+  ScannerStatusSchema,
   SprintSnapshotSchema,
   TeamConfigSchema,
   TeamRegistrySchema,
@@ -29,6 +31,7 @@ import {
   issueIndexKey,
   notificationLatestKey,
   ORG_RESOLVER_INDEX_KEY,
+  ORG_SCANNER_STATUS_KEY,
   ORG_TEAMS_KEY,
   patternsHistoryKey,
   patternsLatestKey,
@@ -96,6 +99,8 @@ export interface ForgeStorage {
   setLatestHealth(teamId: string, data: HealthScore): Promise<void>
   getLatestNotification(teamId: string): Promise<NotificationRecord | null>
   setLatestNotification(teamId: string, data: NotificationRecord): Promise<void>
+  getScannerStatus(): Promise<ScannerStatus | null>
+  setScannerStatus(data: ScannerStatus): Promise<void>
 }
 
 export function createForgeStorage(
@@ -196,6 +201,9 @@ export function createForgeStorage(
       read(notificationLatestKey(teamId), NotificationRecordSchema),
     setLatestNotification: (teamId, data) =>
       write(notificationLatestKey(teamId), NotificationRecordSchema, data, 'setLatestNotification'),
+    getScannerStatus: () => read(ORG_SCANNER_STATUS_KEY, ScannerStatusSchema),
+    setScannerStatus: (data) =>
+      write(ORG_SCANNER_STATUS_KEY, ScannerStatusSchema, data, 'setScannerStatus'),
   }
 }
 

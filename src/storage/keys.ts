@@ -13,6 +13,7 @@
  *   echo:org:teams                              → TeamRegistryEntry[]
  *   echo:team:{teamId}:health:latest            → HealthScore
  *   echo:team:{teamId}:notification:latest      → NotificationRecord
+ *   echo:org:scanner-status                     → ScannerStatus
  */
 
 export const sprintSnapshotKey = (teamId: string, sprintId: string): string =>
@@ -44,3 +45,6 @@ export const healthLatestKey = (teamId: string): string =>
 /** Phase 5: most recent proactive RESPOND notification per team. */
 export const notificationLatestKey = (teamId: string): string =>
   `echo:team:${teamId}:notification:latest`
+
+/** Phase 6: last scanner run summary (admin Scanner Status section). */
+export const ORG_SCANNER_STATUS_KEY = 'echo:org:scanner-status'

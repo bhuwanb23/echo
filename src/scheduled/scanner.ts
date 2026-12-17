@@ -134,6 +134,7 @@ export function createScannerHandler(depsInput?: Partial<ScannerDeps>) {
     let teamsSkipped = 0
     let snapshotsCreated = 0
     let notificationsSent = 0
+    let patternsDetected = 0
 
     if (registry.length === 0) {
       log('info', 'sprint scanner: no registered teams; exiting')
@@ -176,6 +177,9 @@ export function createScannerHandler(depsInput?: Partial<ScannerDeps>) {
 
         await runSnapshot({ payload: { boardId: config.boardId, sprintId: sprint.id, teamId } })
         snapshotsCreated++
+        patternsDetected += (
+          (await deps.storage.getLatestPatterns(teamId)) ?? []
+        ).filter((pattern) => pattern.active).length
         const health = await runHealth({ payload: { teamId } })
 
         // Step j — proactive RESPOND notification (best-effort stub; see
@@ -216,6 +220,20 @@ export function createScannerHandler(depsInput?: Partial<ScannerDeps>) {
           error: err instanceof Error ? err.message : String(err),
         })
       }
+    }
+
+    // Phase 6: persist run status for the admin Scanner Status section.
+    try {
+      await deps.storage.setScannerStatus({
+        lastRunAt: deps.nowIso(),
+        teamsProcessed: registry.length,
+        snapshotsCreated,
+        patternsDetected,
+      })
+    } catch (err) {
+      log('warn', 'sprint scanner: failed to persist scanner status', {
+        error: err instanceof Error ? err.message : String(err),
+      })
     }
 
     const message =

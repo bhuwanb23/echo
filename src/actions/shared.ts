@@ -10,6 +10,7 @@ import type { ForgeStorage } from '../storage/forgeStorage.js'
 import type {
   DetectedPattern,
   HandlerEvent,
+  IssueIndexEntry,
   PatternSeverity,
   PatternTrend,
   ResolverIndex,
@@ -220,4 +221,89 @@ export async function resolveTeamName(
     if (attribution.teamId !== 'unknown') return attribution.teamName
   }
   return teamId
+}
+
+/**
+ * Phase 6: write issue-index entries for the Issue Panel from the snapshot's
+ * structural lists, gated on the corresponding pattern being ACTIVE in the
+ * fresh detection. Entries for this sprint are replaced; patternIds union.
+ * Patterns without a single-issue structural role (velocity-decay,
+ * bottleneck-person, retro-not-followed, dependency-concentration) never
+ * produce badges. Caller wraps best-effort.
+ */
+export async function enrichIssueIndex(
+  storage: ForgeStorage,
+  snapshot: SprintSnapshot,
+  patterns: readonly DetectedPattern[],
+  config: TeamConfig,
+): Promise<void> {
+  const active = new Set(
+    patterns.filter((pattern) => pattern.active).map((pattern) => pattern.patternId),
+  )
+  if (active.size === 0) return
+
+  const summaryByKey = new Map(snapshot.issues.map((issue) => [issue.key, issue.summary]))
+  const additions = new Map<string, IssueIndexEntry[]>()
+  const add = (issueKey: string, entry: IssueIndexEntry): void => {
+    const list = additions.get(issueKey) ?? []
+    list.push(entry)
+    additions.set(issueKey, list)
+  }
+  const entry = (
+    patternId: IssueIndexEntry['patternId'],
+    role: IssueIndexEntry['role'],
+    issueKey: string,
+  ): IssueIndexEntry => ({
+    patternId,
+    role,
+    sprintId: snapshot.sprintId,
+    summary: summaryByKey.get(issueKey) ?? '',
+  })
+
+  if (active.has('carry-over-cascade')) {
+    for (const issueKey of snapshot.carriedOverIssueKeys) {
+      add(issueKey, entry('carry-over-cascade', 'carryOver', issueKey))
+    }
+  }
+  if (active.has('chronic-scope-injection')) {
+    for (const issueKey of snapshot.injectedIssueKeys) {
+      add(issueKey, entry('chronic-scope-injection', 'injected', issueKey))
+    }
+  }
+  if (active.has('recurring-external-blocker')) {
+    for (const issue of snapshot.issues) {
+      if (issue.externalBlockerTeamId !== null) {
+        add(issue.key, entry('recurring-external-blocker', 'blocked', issue.key))
+      }
+    }
+    for (const blocker of snapshot.externalBlockers) {
+      add(blocker.issueKey, entry('recurring-external-blocker', 'blocker', blocker.issueKey))
+    }
+  }
+  if (active.has('late-completion-clustering')) {
+    const startMs = Date.parse(snapshot.startDate)
+    const endMs = Date.parse(snapshot.endDate)
+    const lateStartMs = endMs - (endMs - startMs) * config.thresholds.lateWindowPercent
+    for (const issue of snapshot.issues) {
+      if (issue.completedAt !== null && Date.parse(issue.completedAt) >= lateStartMs) {
+        add(issue.key, entry('late-completion-clustering', 'lateCompleted', issue.key))
+      }
+    }
+  }
+
+  for (const [issueKey, newEntries] of additions) {
+    const existing = (await storage.getIssueIndex(issueKey)) ?? {
+      patternIds: [],
+      teamId: snapshot.teamId,
+      entries: [],
+    }
+    const entries = [
+      ...existing.entries.filter((item) => item.sprintId !== snapshot.sprintId),
+      ...newEntries,
+    ]
+    const patternIds = [
+      ...new Set([...existing.patternIds, ...newEntries.map((item) => item.patternId)]),
+    ]
+    await storage.setIssueIndex(issueKey, { patternIds, teamId: existing.teamId, entries })
+  }
 }

@@ -8,6 +8,7 @@ import { log } from '../utils/logger.js'
 
 import {
   bestEffortRebuildResolverIndex,
+  enrichIssueIndex,
   enumerateTeamSnapshots,
   loadConfigOrDefault,
   parsePayload,
@@ -63,6 +64,8 @@ export function createSnapshotSprintHandler(depsInput?: Partial<ActionDeps>) {
       const patterns = detectPatterns(window, config, retroActions, deps.nowIso())
       await deps.storage.setLatestPatterns(input.teamId, patterns)
       await deps.storage.setPatternHistory(input.teamId, snapshot.sprintId, patterns)
+      // Phase 6: issue-panel linkage from structural lists (best-effort).
+      await enrichIssueIndex(deps.storage, snapshot, patterns, config)
     } catch (err) {
       log('warn', 'pattern detection refresh failed; continuing', {
         teamId: input.teamId,

@@ -12,6 +12,7 @@ export * from './issueIndex.js'
 export * from './forecast.js'
 export * from './registry.js'
 export * from './notification.js'
+export * from './scanner.js'
 
 export interface HandlerEvent {
   payload?: Record<string, unknown>
