@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; background: #f4f5f7; color: #172b4d; padding: 20px 28px; }
+  h1 { font-size: 22px; margin: 0 0 2px; }
+  .sub { font-size: 13px; color: #42526e; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 3px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(9, 30, 66, 0.12); }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #42526e; margin: 0 0 12px; }
+  .health-row { display: flex; align-items: center; gap: 18px; }
+  .health-bar { flex: 1; height: 10px; background: #f0f1f3; border-radius: 5px; overflow: hidden; }
+  .health-fill { height: 100%; width: 18%; background: #ae2e24; }
+  .health-label { font-size: 14px; font-weight: 600; color: #ae2e24; }
+  .health-note { font-size: 13px; color: #42526e; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: #42526e; text-transform: uppercase; letter-spacing: 0.03em; padding: 6px 8px; border-bottom: 2px solid #dfe1e6; }
+  td { padding: 8px; border-bottom: 1px solid #f0f1f3; vertical-align: middle; }
+  .sev { border-radius: 3px; padding: 2px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .critical { color: #ae2e24; background: #fdecea; }
+  .high { color: #b45309; background: #fef3c7; }
+  .medium { color: #a16207; background: #fef9c3; }
+  .trend { font-weight: 700; color: #ae2e24; }
+  .ev { color: #42526e; font-size: 13px; }
+  .bars { display: flex; align-items: stretch; gap: 10px; height: 150px; padding-top: 8px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+  .bar { width: 100%; background: #0052cc; border-radius: 3px 3px 0 0; }
+  .bar-lab { font-size: 11px; color: #42526e; }
+  .bar-val { font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>ECHO Patterns — Horizon</h1>
+  <div class="sub">9 active patterns · last 8 sprints (Sprint 38 – Sprint 45) · board HORIZ</div>
+
+  <div class="card">
+    <h2>Team Health</h2>
+    <div class="health-row">
+      <div class="health-bar"><div class="health-fill"></div></div>
+      <span class="health-label">Needs attention ↓ declining</span>
+      <span class="health-note">5 critical patterns active · completion 88% → 64%</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Detected Patterns</h2>
+    <table>
+      <thead><tr><th>Pattern</th><th>Severity</th><th>Trend</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>🔁 Recurring Blocker</td><td><span class="sev critical">Critical</span></td><td class="trend">↓</td><td class="ev">Auth blocked Horizon in 6 of last 8 sprints</td></tr>
+        <tr><td>📋 Retro Missed</td><td><span class="sev critical">Critical</span></td><td class="trend">↓</td><td class="ev">Sprint 43 retro action violated in Sprint 44</td></tr>
+        <tr><td>⚠️ Bottleneck</td><td><span class="sev critical">Critical</span></td><td class="trend">↓</td><td class="ev">Dana resolves nearly every Auth-blocked issue</td></tr>
+        <tr><td>💉 Scope Injection</td><td><span class="sev critical">Critical</span></td><td class="trend">↓</td><td class="ev">Team: 2 mid-sprint injections in 6 of 8 sprints</td></tr>
+        <tr><td>💉 Scope Injection</td><td><span class="sev critical">Critical</span></td><td class="trend">↓</td><td class="ev">Alex individually: 12 injections across 6 sprints</td></tr>
+        <tr><td>📦 Carry-Over</td><td><span class="sev high">High</span></td><td class="trend">↓</td><td class="ev">PROJ-142 carried 5 consecutive sprints</td></tr>
+        <tr><td>🌙 Late Completion</td><td><span class="sev high">High</span></td><td class="trend">↓</td><td class="ev">≥65% of work done in final window (4 sprints)</td></tr>
+        <tr><td>🕸️ Dependency Concentration</td><td><span class="sev high">High</span></td><td class="trend">↓</td><td class="ev">4 distinct blocker teams in Sprint 42</td></tr>
+        <tr><td>📉 Velocity Decay</td><td><span class="sev medium">Medium</span></td><td class="trend">↓</td><td class="ev">Completion 88% → 64% over 8 sprints</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Sprint Completion</h2>
+    <div class="bars">
+      <div class="bar-wrap"><span class="bar-val">88%</span><div class="bar" style="height:74px"></div><span class="bar-lab">Sprint 38</span></div>
+      <div class="bar-wrap"><span class="bar-val">85%</span><div class="bar" style="height:71px"></div><span class="bar-lab">Sprint 39</span></div>
+      <div class="bar-wrap"><span class="bar-val">82%</span><div class="bar" style="height:69px"></div><span class="bar-lab">Sprint 40</span></div>
+      <div class="bar-wrap"><span class="bar-val">78%</span><div class="bar" style="height:65px"></div><span class="bar-lab">Sprint 41</span></div>
+      <div class="bar-wrap"><span class="bar-val">75%</span><div class="bar" style="height:63px"></div><span class="bar-lab">Sprint 42</span></div>
+      <div class="bar-wrap"><span class="bar-val">71%</span><div class="bar" style="height:60px"></div><span class="bar-lab">Sprint 43</span></div>
+      <div class="bar-wrap"><span class="bar-val">68%</span><div class="bar" style="height:57px"></div><span class="bar-lab">Sprint 44</span></div>
+      <div class="bar-wrap"><span class="bar-val">64%</span><div class="bar" style="height:54px"></div><span class="bar-lab">Sprint 45</span></div>
+    </div>
+  </div>
+</body>
+</html>

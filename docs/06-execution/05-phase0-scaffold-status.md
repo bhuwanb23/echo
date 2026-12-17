@@ -252,3 +252,23 @@ User-performed prereqs, then execute in order:
 
 ### Next
 User prereqs (Node upgrade + real `app.id`) → runbook steps 3–6 above → live-verify the three documented transport assumptions (Teamwork Graph method/envelopes, `?accountId=` user endpoint, story-points field id) + Custom UI invoke wiring against a real site. `eslint.config.js`/`.prettierrc` creation (tech-stack §12) remains outstanding.
+
+---
+
+## Phase 10 — Marketplace Listing (pack complete; screenshots are labelled mockups pending real deploy)
+
+New pack in [`docs/07-marketplace/`](../07-marketplace/01-listing-content.md): listing content ([01-listing-content.md](../07-marketplace/01-listing-content.md)), compatibility + privacy/security declarations ([02-compatibility-privacy.md](../07-marketplace/02-compatibility-privacy.md)), and `assets/` (logo + 3 screenshots + HTML sources in `assets/mockups-src/`). **Zero production code changes** (git status: only the new docs tree). User decisions: honest privacy declaration (listing-only), mockup assets generated now from demo data, GitHub URLs.
+
+- **§10.1 content:** name ECHO; tagline as spec; short description **132/160 chars** (verified); long description in spec order — problem → how ECHO works (structural snapshots, deterministic detection) → the 8 patterns (UI names/emoji from `patternMeta.ts`) → RECALL/REACH/RESPOND → compatibility pointer. Support URL `https://github.com/bhuwanb23/echo/issues`, docs URL `https://github.com/bhuwanb23/echo/blob/main/README.md` (remote + root README verified to exist).
+- **§10.2 compatibility:** as spec — Jira Software Cloud ✅, Jira Work Management ❌ (no sprint/board model), Confluence Cloud ✅ retro-page only, Data Center ❌ (Forge is Cloud-only).
+- **§10.3 privacy — three corrections to the draft text (honest declaration):** written from the implemented schemas, the draft was inaccurate where (1) issue **summary (title) is stored** (`IssueDetail.summary`, used in pattern evidence/issue index), (2) retro **actionText is stored** (user-entered + Confluence-imported — the feature's core record), (3) resolver records are **keyed by accountId + displayName/managerName**, not anonymous (REACH must name an escalation contact). Declaration lists exactly what's stored (issue key+summary, account ids, status history, labels/components, comment *count* only, retro text, resolver aggregates, config/health/notification/scanner state), what's not (descriptions, comment text, page bodies), Forge Storage region-local, no calls outside Atlassian APIs, no secrets/`process.env` (Phase 9 audit), and admin deletion via `clear-data`. Internal correction note kept in the doc, marked do-not-paste.
+- **Assets (generated via HTML→Playwright PNG, sources kept for reproducibility):** `logo-512.png` **512×512** (pulse-dot + echo rings on Atlassian blue gradient); `screenshots/01-issue-panel-badge.png` 1000×620 (PROJ-142, "📦 Carry-Over — Seen in 5 of last 8 sprints — View Pattern", real component copy); `02-project-page-patterns.png` 1240×900 (Horizon: 9 active patterns with spec severities, health band, Sprint 38–45 completion 88%→64%); `03-rovo-conversation.png` 960×760 (RECALL answer leading with evidence, ending in an action path). All populated from Phase 7 demo data (Horizon rates/patterns, PROJ-142 carry streak, Auth/Dana, Alex injections).
+- **Mockup honesty:** real captures still require the Phase 9 staging deploy (Node ≥24.22.1 + real `app.id` — unchanged blockers). Listing doc carries explicit replacement steps: after deploy + demo seed, re-capture the same 3 surfaces at the same filenames, then submit. Mockups are labelled as mockups in both docs — not represented as live screenshots.
+
+### Verified (Phase 10)
+- Asset dimensions measured: logo 512×512 (78 KB); screenshots 1000×620 / 1240×900 / 960×760 ✅; all 4 visually QA'd (bars on #2 bottom-aligned after one CSS fix + re-render).
+- Short description 132 chars ≤ 160 ✅. `git status` shows only `docs/07-marketplace/` added — no production/test files touched, so no gate re-run needed (Phase 9 gates stand: 234/234, engine 100%).
+- `pnpm lint` ⚠️ still blocked by missing `eslint.config.js`/`.prettierrc` (unchanged). Marketplace submission itself is **not executed** — it needs the deployed app (Phase 9 prereqs) + real screenshots.
+
+### Next
+Phase 9 prereqs → staging deploy + demo seed → replace the 3 mockups with real captures (same filenames) → `forge lint` findings pass → Marketplace submission (listing pack in `docs/07-marketplace/` is paste-ready). Live-verify transport assumptions + Custom UI invoke wiring during the same deploy.
