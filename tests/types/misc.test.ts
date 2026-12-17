@@ -44,6 +44,19 @@ describe('RetroAction', () => {
     })
     expect(parsed.resolvedAt).toBeNull()
   })
+
+  it('accepts patternId: null for ADF-parsed, not-yet-linked actions (§2.3)', () => {
+    const parsed = RetroActionSchema.parse({
+      sprintId: '45',
+      patternId: null,
+      actionText: 'Add intake protocol',
+      createdAt: ISO,
+      resolvedAt: null,
+      linkedPageId: 'page-9',
+      ownerAccountId: null,
+    })
+    expect(parsed.patternId).toBeNull()
+  })
 })
 
 describe('HealthScore', () => {

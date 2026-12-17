@@ -119,7 +119,13 @@ export function normalizeConnection<T>(
   schema: z.ZodType<T>,
 ): GraphPage<T> {
   if (Array.isArray(fieldValue)) {
-    return { items: parseItems(fieldValue, schema), endCursor: null, hasNextPage: false }
+    // Tolerate arrays of connection edges ({node, cursor}) as well as plain items.
+    const unwrapped = fieldValue.map((item) =>
+      typeof item === 'object' && item !== null && 'node' in item
+        ? (item as Record<string, unknown>)['node']
+        : item,
+    )
+    return { items: parseItems(unwrapped, schema), endCursor: null, hasNextPage: false }
   }
   if (typeof fieldValue === 'object' && fieldValue !== null) {
     const record = fieldValue as Record<string, unknown>

@@ -29,7 +29,15 @@ describe('forgeStorage wrapper (§2.4 — 14 methods)', () => {
       },
     ]
     const retroLinked: RetroAction[] = [
-      { ...retro[0], patternId: 'recurring-external-blocker' },
+      {
+        sprintId: '44',
+        patternId: 'recurring-external-blocker',
+        actionText: 'Pre-align with Auth',
+        createdAt: ISO,
+        resolvedAt: null,
+        linkedPageId: null,
+        ownerAccountId: null,
+      },
     ]
     const config = createDefaultTeamConfig('horizon', 7)
     const resolverIndex = {
@@ -118,5 +126,24 @@ describe('forgeStorage wrapper (§2.4 — 14 methods)', () => {
     await expect(storage.setConfig('horizon', createDefaultTeamConfig('horizon', 7))).rejects.toBeInstanceOf(
       StorageError,
     )
+  })
+
+  it('non-Error client failures are stringified (read → null, write → StorageError)', async () => {
+    const throwing = createForgeStorage({
+      get: async () => {
+        throw 'kvs exploded'
+      },
+      set: async () => {
+        throw 42
+      },
+    })
+    await expect(throwing.getSnapshot('horizon', '45')).resolves.toBeNull()
+    await expect(
+      throwing.setConfig('horizon', createDefaultTeamConfig('horizon', 7)),
+    ).rejects.toMatchObject({
+      key: 'echo:config:horizon',
+      operation: 'setConfig',
+      message: expect.stringContaining('42'),
+    })
   })
 })

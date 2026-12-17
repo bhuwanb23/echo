@@ -27,6 +27,7 @@ describe('readJsonOk / rate limiting', () => {
     expect(parseRetryAfterMs({ get: () => future })).toBeGreaterThan(4000)
     expect(parseRetryAfterMs({ get: () => null })).toBe(60_000)
     expect(parseRetryAfterMs(undefined)).toBe(60_000)
+    expect(parseRetryAfterMs({ get: () => 'soon-ish' })).toBe(60_000)
   })
 
   it('non-429 failure → ApiError with status; bad JSON → ApiError with cause', async () => {

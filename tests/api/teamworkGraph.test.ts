@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import {
+  getPageContributors,
+  getTeamActiveProjects,
   getTeamUsers,
+  getUserAssignedWorkItems,
+  getUserCreatedContent,
   getUserManager,
   getUserTeams,
   normalizeConnection,
   paginateGraphQuery,
   resolveTeamAttribution,
 } from '../../src/api/teamworkGraph.js'
+
+import { ApiError } from '../../src/utils/errors.js'
 
 import { FakeTransport, jsonResponse } from './fakes.js'
 
@@ -160,5 +166,110 @@ describe('resolveTeamAttribution (§2.2 — never throws)', () => {
       teamId: 'unknown',
       teamName: 'Unknown Team',
     })
+  })
+})
+
+describe('remaining curated queries', () => {
+  it('getTeamActiveProjects: maps id/name with key fallback, drops id-less rows', async () => {
+    const transport = new FakeTransport({
+      graph: async () =>
+        jsonResponse({
+          data: {
+            teamworkGraph_teamActiveProjects: [
+              { id: 'p1', name: 'Apollo' },
+              { key: 'BUILD' },
+              { title: 'No ids at all' },
+            ],
+          },
+        }),
+    })
+    await expect(getTeamActiveProjects('t1', transport)).resolves.toEqual([
+      { projectKey: 'p1', projectName: 'Apollo' },
+      { projectKey: 'BUILD', projectName: null },
+    ])
+  })
+
+  it('getUserAssignedWorkItems passes normalized items through', async () => {
+    const transport = new FakeTransport({
+      graph: async () =>
+        jsonResponse({
+          data: {
+            atlassianUserAssignedJiraWorkItems: [{ key: 'ENG-1', summary: 'Fix it' }],
+          },
+        }),
+    })
+    await expect(getUserAssignedWorkItems('a1', transport)).resolves.toEqual([
+      { key: 'ENG-1', summary: 'Fix it' },
+    ])
+  })
+
+  it('getUserCreatedContent passes normalized items through', async () => {
+    const transport = new FakeTransport({
+      graph: async () =>
+        jsonResponse({
+          data: { atlassianUserContent: [{ id: 'c1', type: 'page', title: 'Spec' }] },
+        }),
+    })
+    await expect(getUserCreatedContent('a1', transport)).resolves.toEqual([
+      { id: 'c1', type: 'page', title: 'Spec' },
+    ])
+  })
+
+  it('getPageContributors returns accountIds only', async () => {
+    const transport = new FakeTransport({
+      graph: async () =>
+        jsonResponse({
+          data: {
+            confluencePageContributors: [
+              { accountId: 'u1', displayName: 'Ana' },
+              { displayName: 'No account id' },
+            ],
+          },
+        }),
+    })
+    await expect(getPageContributors('page-1', transport)).resolves.toEqual(['u1'])
+  })
+
+  it('getTeamUsers: displayName falls back to accountId; id-less rows dropped', async () => {
+    const transport = new FakeTransport({
+      graph: async () =>
+        jsonResponse({
+          data: {
+            teamworkGraph_teamUsers: [
+              { accountId: 'u9' },
+              { id: 'u10', name: 'Kai' },
+              { displayName: 'Ghost' },
+            ],
+          },
+        }),
+    })
+    await expect(getTeamUsers('t1', transport)).resolves.toEqual([
+      { accountId: 'u9', displayName: null },
+      { accountId: 'u10', displayName: 'Kai' },
+    ])
+  })
+
+  it('getUserTeams: name/id fall back to each other', async () => {
+    const transport = new FakeTransport({
+      graph: async () =>
+        jsonResponse({
+          data: {
+            teamworkGraph_userTeams: [{ teamId: 'only-id' }, { teamName: 'Only Name' }],
+          },
+        }),
+    })
+    await expect(getUserTeams('a1', transport)).resolves.toEqual([
+      { teamId: 'only-id', teamName: 'Unknown Team', teamType: null },
+      { teamId: 'unknown', teamName: 'Only Name', teamType: null },
+    ])
+  })
+
+  it('GraphQL errors array → ApiError carrying the errors in context', async () => {
+    const transport = new FakeTransport({
+      graph: async () => jsonResponse({ data: null, errors: [{ message: 'bad query' }] }),
+    })
+    const err: unknown = await getUserTeams('a1', transport).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(ApiError)
+    expect((err as ApiError).context?.['errors']).toEqual([{ message: 'bad query' }])
   })
 })

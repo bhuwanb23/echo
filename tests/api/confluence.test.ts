@@ -91,4 +91,23 @@ describe('confluence client', () => {
     const pages = await listRetroPages('TEAM', transport)
     expect(pages.map((p) => p.id)).toEqual(['1', '3'])
   })
+
+  it('falls back to the storage-format body when atlas_doc_format is absent', () => {
+    const page = {
+      id: '7',
+      title: 'Retro',
+      body: { storage: retroDoc('Action') },
+    }
+    expect(parseRetroActions(page)).toEqual(['Pre-align with Auth', 'Add intake protocol'])
+    expect(parseRetroActions({ id: '8', body: {} })).toEqual([])
+  })
+
+  it('drops pages without titles during retro discovery', async () => {
+    const transport = new FakeTransport({
+      confluence: async () =>
+        jsonResponse({ results: [{ id: '1' }, { id: '2', title: 'Sprint retro' }] }),
+    })
+    const pages = await listRetroPages('TEAM', transport)
+    expect(pages.map((p) => p.id)).toEqual(['2'])
+  })
 })
