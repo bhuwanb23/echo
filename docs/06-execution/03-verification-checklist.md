@@ -30,6 +30,14 @@
 - [ ] Confirm structural fields live: comment counts/authors/@mentions, assignee-at-resolution, added-to-sprint dates (Day-1 spike extend).
 - [ ] Decide seed-demo-data approach (labelled synthetic snapshots button) vs REST backfill — honesty labelling required.
 
+## Locked-spec verification (Pass 9 — §7/§10/§12/§16 claims)
+- [ ] Verify every Jira Agile/REST endpoint + Teamwork Graph query string in `locked/04-api-actions-mcp.md` against live Forge/Atlassian docs.
+- [ ] Verify Forge scopes (§12 list) — exact strings, least-privilege justification for `read:graph:*`.
+- [ ] Verify Forge Storage: per-value size limit (32KB?), `storage.query().where()` prefix-scan syntax, key naming rules.
+- [ ] Verify scheduled trigger (`weekly` interval + handler) support/limits; else implement locked on-demand fallback prompt.
+- [ ] Verify `rovo:mcp` action exposure syntax (single module) + SKILL.md folder/name rule.
+- [ ] Re-run Innovation search (locked §13 claims "verified Dec 17, 2026") — log dated Devpost/GitHub results; update `appendix/source-notes.md`.
+
 ## Evidence hygiene (before quoting anything externally)
 - [ ] Re-verify: 23-min recovery (UC Irvine); 21%/14% (Bloomfire/HBR); $47–50K/dev/yr; $500K–2M/yr docs cost; 28d→3–5d onboarding.
 - [ ] Re-verify previous-winner titles/years (2022–2025) if cited in submission or video.

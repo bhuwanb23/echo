@@ -1,5 +1,7 @@
 # ECHO MVP — Sprint Snapshot Schema (REMEMBER)
 
+> ⚠️ **Superseded in detail by [`locked/03-storage-schema.md`](locked/03-storage-schema.md)** (locked key/value schema). Kept for field-provenance rationale.
+
 > Storage: **Forge Storage** (key-value, persisted per app installation; no external DB).
 > One snapshot per sprint per team, written at sprint close. RECOGNIZE only ever compares snapshots.
 

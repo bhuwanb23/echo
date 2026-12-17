@@ -1,5 +1,7 @@
 # ECHO MVP — Pattern Engine (RECOGNIZE + RESPOND actions)
 
+> ⚠️ **Superseded in detail by [`locked/01-problem-and-patterns.md`](locked/01-problem-and-patterns.md) §4** — notably Pattern 3's locked rule (pattern in N **and** N−1 **and** retro stored) and RESPOND = sprint-boundary forecast alert.
+
 > Fully deterministic structural matching over stored snapshots. **No NLP, no classification.**
 > Each pattern: rule → evidence string (sprint IDs/counts) → corrective action → escalation path.
 > Ship 3 patterns if behind; the other 2 are Day-3 stretch (see build plan).

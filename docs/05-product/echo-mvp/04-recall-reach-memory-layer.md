@@ -1,5 +1,7 @@
 # ECHO MVP — Memory Layer: RECALL + REACH (structural signals only)
 
+> ⚠️ **Superseded in detail by [`locked/`](locked/README.md)** (locked schemas/keys in `locked/03-…`, architecture in `locked/02-…`). The no-NLP / actions-not-words guardrail here remains fully in force.
+
 > Pass-7 refinement: ECHO grows from *team* memory to *organizational* memory with two read paths
 > over one store. **Form factor: Agent** (Forge Rovo agent app; this layer lives in Forge Storage).
 

@@ -1,4 +1,6 @@
-# ECHO — 6-Day Build Plan (current plan; supersedes `01-6-day-build-plan.md` Signal plan)
+# ECHO — 6-Day Build Plan (superseded by locked plan)
+
+> ⚠️ **Locked plan wins:** [`../05-product/echo-mvp/locked/06-judging-scope-risks-plan-pitch.md`](../05-product/echo-mvp/locked/06-judging-scope-risks-plan-pitch.md) §17 — key change: **Seeder is Day 1**, patterns 4+5 and forecast are the cuts, MCP Day 5. This file kept for gate rationale.
 
 | Day | Deliverable | If behind, cut |
 |---|---|---|

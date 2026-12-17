@@ -45,6 +45,7 @@
 | 6. Problem-Statement-first | **CHRONICLE → ECHO** — cross-sprint team memory, Remember→Recognize→Respond | PS defined first: 7 symptoms, 1 root cause ("Jira is stateless — no team memory layer"). Competitors are all single-sprint; none do recurrence/root-cause/corrective action |
 | 7. Recall/Reach refinement | **ECHO + Org Memory** — RECALL (recurring, your team) + REACH (new to you, solved elsewhere in org), structural signals only | User push: "analyze chats → help if problem recurs **and** if new." NLP-over-text explicitly rejected; actions-not-words. Two Forge Storage indexes, one engine |
 | 8. Worth-winning stress test | **ECHO v2 (O)** — repositioned as **pattern detector**: Groundhog Day Detector + Org Resolver Network + Sprint Forecast | "Memory" found crowded (Precedent/Decisio 7+, Once Bitten, ContextHeal, Sprint Autopsy) — but cross-sprint patterns/org resolver = 0 found. Rule: never pitch "memory" |
+| 9. **LOCKED spec** | **ECHO locked end-to-end definition (§1–18)** — canonical build blueprint in `05-product/echo-mvp/locked/` | Supersedes draft details: Pattern-3 rule tightened, RESPOND = sprint-boundary forecast, seeder = Day-1 priority, exact storage keys/scopes/actions/MCP/scheduler locked |
 
 > ⚠️ Some competitor/claim details from earlier passes were **secondhand and unverified**
 > (e.g. exact repo names, Devpost gallery contents). Treat them as leads to verify, not facts.
@@ -96,11 +97,19 @@ docs/
 │   │   ├── 01-scoring-algorithm.md            ← Deterministic triage rubric (draft)
 │   │   ├── 02-architecture-and-manifest.md    ← Modules, scopes, query chain
 │   │   └── 03-demo-script.md                  ← 90-second loop + 5-minute video beats
-│   └── echo-mvp/                              ← ★ Current product specs
-│       ├── 01-snapshot-schema.md              ← Forge Storage sprint snapshot + provenance
-│       ├── 02-pattern-engine.md               ← 5 deterministic patterns + alert template
-│       ├── 03-demo-script.md                  ← 4-minute demo arc
-│       └── 04-recall-reach-memory-layer.md    ← Team+Org indexes, structural signals, no-NLP rule
+│   └── echo-mvp/                              ← Product specs (drafts 01–04 superseded-in-detail)
+│       ├── locked/                            ← ★★★ CANONICAL locked spec (§1–18) — build from here
+│       │   ├── README.md                      ← Locked index + refinements vs drafts
+│       │   ├── 01-problem-and-patterns.md     ← §1–4 Groundhog Day, signals, 5 exact pattern rules
+│       │   ├── 02-architecture-and-dataflow.md← §5 Scheduler→Snapshot→Storage→Engine→Agent/MCP/Seeder
+│       │   ├── 03-storage-schema.md           ← §6 Exact keys/schemas (team/org/patterns)
+│       │   ├── 04-api-actions-mcp.md          ← §7–9 APIs, 6 agent actions, SKILL rules, MCP yaml
+│       │   ├── 05-trigger-seeder-scopes.md    ← §10–12 Scheduler, Horizon Squad seeder, scopes
+│       │   └── 06-judging-scope-risks-plan-pitch.md ← §13–18 Rubric, cuts, risks, plan, 30s pitch
+│       ├── 01-snapshot-schema.md              ← Draft (rationale/provenance)
+│       ├── 02-pattern-engine.md               ← Draft (alert templates)
+│       ├── 03-demo-script.md                  ← Draft (Groundhog narrative spine)
+│       └── 04-recall-reach-memory-layer.md    ← Draft (no-NLP guardrail still applies)
 └── 06-execution/
     ├── 01-6-day-build-plan.md                 ← Signal plan (archived)
     ├── 02-workstreams-and-cut-list.md
@@ -114,6 +123,6 @@ docs/
 
 - **Why are we building this at all?** Read `00-problem-statement/` first — the PS gates every idea.
 - **Picking the final idea?** Read `04-decision/` then `03-opportunities/README.md` (current pick: N/ECHO).
-- **Starting to code?** Read `02-platform/` first (hard constraints), then `05-product/echo-mvp/`.
+- **Starting to code?** Read `02-platform/` first (hard constraints), then **`05-product/echo-mvp/locked/`** (canonical).
 - **Planning the week?** `06-execution/04-echo-build-plan.md`.
 - **Challenging the conclusion?** `04-decision/03-risks-and-open-questions.md` — start there.

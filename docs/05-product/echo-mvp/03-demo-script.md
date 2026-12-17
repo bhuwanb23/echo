@@ -1,5 +1,7 @@
 # ECHO — Demo Script (4 minutes)
 
+> ⚠️ **Superseded by the locked seeder-led flow** in [`locked/05-trigger-seeder-scopes.md`](locked/05-trigger-seeder-scopes.md) §11 (Seed → patterns → Payments/ReACH → MCP). The Groundhog-Day narrative here remains the story spine.
+
 > Arc: *show the repeated retro action → show ECHO catching its recurrence.*
 > Assumes seeded/backfilled history for "Checkout Squad" (≥4 sprints). See snapshot risks in `01-snapshot-schema.md`.
 
