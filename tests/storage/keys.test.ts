@@ -5,6 +5,7 @@ import {
   issueIndexKey,
   patternsHistoryKey,
   patternsLatestKey,
+  retroActionsKey,
   sprintSnapshotKey,
   teamConfigKey,
   teamSprintPrefix,
@@ -17,6 +18,7 @@ describe('Forge Storage keys (locked §7)', () => {
     expect(patternsLatestKey('t1')).toBe('echo:team:t1:patterns:latest')
     expect(patternsHistoryKey('t1', '42')).toBe('echo:team:t1:patterns:history:42')
     expect(teamConfigKey('t1')).toBe('echo:config:t1')
+    expect(retroActionsKey('t1')).toBe('echo:team:t1:retro-actions')
   })
 
   it('builds org/issue keys', () => {
