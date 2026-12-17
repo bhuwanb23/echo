@@ -15,7 +15,7 @@ await build({
   platform: 'node',
   target: 'node18',
   outdir: 'dist',
-  external: ['@forge/api', '@forge/resolver', '@forge/react', '@forge/bridge', '@forge/storage'],
+  external: ['@forge/api', '@forge/resolver', '@forge/react', '@forge/bridge', '@forge/kvs'],
   sourcemap: true,
   treeShaking: true,
   logLevel: 'info',

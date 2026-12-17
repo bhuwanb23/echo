@@ -18,15 +18,27 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      // Phase 0: only pure engine/health code exists; storage/api/snapshot
-      // gates (90/85/80) are added when those layers land (see Phase 0.5 spec).
-      include: ['src/engine/**'],
+      // Phase 2: api/storage gates activated (Phase 0.5 spec: api 85, storage 90).
+      // Snapshot-builder gate (80) arrives with that layer.
+      include: ['src/engine/**', 'src/api/**', 'src/storage/**'],
       thresholds: {
         'src/engine/**': {
           branches: 100,
           functions: 100,
           lines: 100,
           statements: 100,
+        },
+        'src/api/**': {
+          branches: 85,
+          functions: 85,
+          lines: 85,
+          statements: 85,
+        },
+        'src/storage/**': {
+          branches: 90,
+          functions: 90,
+          lines: 90,
+          statements: 90,
         },
       },
     },

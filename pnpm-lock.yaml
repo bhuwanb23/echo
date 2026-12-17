@@ -11,15 +11,15 @@ importers:
       '@forge/api':
         specifier: latest
         version: 8.6.1(typescript@5.9.3)
+      '@forge/kvs':
+        specifier: ^2.1.5
+        version: 2.1.5(typescript@5.9.3)
       '@forge/react':
         specifier: latest
         version: 12.6.2(eslint@9.39.5(supports-color@8.1.1))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(supports-color@8.1.1)(typescript@5.9.3)
       '@forge/resolver':
         specifier: latest
         version: 2.0.2(typescript@5.9.3)
-      '@forge/storage':
-        specifier: ^2.0.3
-        version: 2.0.3
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -1020,6 +1020,14 @@ packages:
       typescript:
         optional: true
 
+  '@forge/kvs@2.1.5':
+    resolution: {integrity: sha512-7OUbLGlfeDOK5yptUNf4fF4nA8SFO3/bO4wnAerMmUOan0cDqeyWnejgm+tD1GRWPvZQdpLm1rEGg5C/ionEiw==}
+    peerDependencies:
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   '@forge/lint@6.5.0':
     resolution: {integrity: sha512-U4xa7yzXz8wYXjBI8ZhVMU9nmP6Z+5GfBxIF6ovRjCGrJN5lu2EHcpwkby9WXN9p/VwbdoI5HRP1cEVQEsHTSw==}
     peerDependencies:
@@ -1059,9 +1067,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  '@forge/storage@2.0.3':
-    resolution: {integrity: sha512-DvliHUgr9AYPslpFWBB4LufS8yzvJisqfpP+CCAwo76xBWNlXWFd3PRFA/DaZeGz+Vb4vmBYP7qFMqM1oijIrQ==}
 
   '@forge/tunnel@7.6.0':
     resolution: {integrity: sha512-tIZt9lMqQP/74qsU5CBV6D/m49qyHJBRdbP5l2KTCEcxchTdkY2x72iMoZJBtrsjZBmEYhtxz+W/iZDjEANY9g==}
@@ -6566,6 +6571,12 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
+  '@forge/kvs@2.1.5(typescript@5.9.3)':
+    dependencies:
+      '@forge/api': 8.6.1(typescript@5.9.3)
+    optionalDependencies:
+      typescript: 5.9.3
+
   '@forge/lint@6.5.0(@types/node@20.19.43)(bare-buffer@3.7.4)(htmlparser2@12.0.0)(react@18.3.1)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@atlassian/atlassian-openapi': 1.0.6
@@ -6634,8 +6645,6 @@ snapshots:
   '@forge/runtime@7.0.4(typescript@5.9.3)':
     optionalDependencies:
       typescript: 5.9.3
-
-  '@forge/storage@2.0.3': {}
 
   '@forge/tunnel@7.6.0(@types/express@4.17.25)(@types/node@20.19.43)(bare-buffer@3.7.4)(clean-css@5.3.3)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.25.12)(html-minifier-terser@6.1.0)(postcss@8.5.35)(react@18.3.1)(supports-color@8.1.1)(typescript@5.9.3)(webpack@5.109.2(clean-css@5.3.3)(esbuild@0.25.12)(html-minifier-terser@6.1.0)(postcss@8.5.35))':
     dependencies:

@@ -43,7 +43,7 @@ async function fetchGraphData(
     })
   }
   const { data, errors } = envelope.data
-  if ((data === null || data === undefined) && errors !== undefined && errors.length > 0) {
+  if ((data === null || data === undefined) && errors != null && errors.length > 0) {
     throw new ApiError(`Teamwork Graph errors for ${endpoint}`, response.status, endpoint, {
       errors,
     })

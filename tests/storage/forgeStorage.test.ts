@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest'
+
+import { createForgeStorage } from '../../src/storage/forgeStorage.js'
+import type {
+  IssueIndexValue,
+  RetroAction,
+} from '../../src/types/index.js'
+import { createDefaultTeamConfig } from '../../src/types/index.js'
+import { StorageError } from '../../src/utils/errors.js'
+
+import { FakeStorageClient } from '../api/fakes.js'
+import { ISO, validPattern, validSnapshot } from '../types/fixtures.js'
+
+describe('forgeStorage wrapper (§2.4 — 14 methods)', () => {
+  it('round-trips every entity through the fake client', async () => {
+    const client = new FakeStorageClient()
+    const storage = createForgeStorage(client)
+    const snapshot = validSnapshot()
+    const patterns = [validPattern()]
+    const retro = [
+      {
+        sprintId: '44',
+        patternId: null,
+        actionText: 'Pre-align with Auth',
+        createdAt: ISO,
+        resolvedAt: null,
+        linkedPageId: null,
+        ownerAccountId: null,
+      },
+    ]
+    const retroLinked: RetroAction[] = [
+      { ...retro[0], patternId: 'recurring-external-blocker' },
+    ]
+    const config = createDefaultTeamConfig('horizon', 7)
+    const resolverIndex = {
+      'acc-dana': {
+        accountId: 'acc-dana',
+        displayName: 'Dana Kim',
+        teamId: 'auth',
+        teamName: 'Auth Squad',
+        managerId: null,
+        managerName: null,
+        resolvedIssueKeys: ['AUTH-204'],
+        avgResolutionDays: 2.6,
+        topLabels: [],
+        topComponents: [],
+        lastResolvedAt: ISO,
+      },
+    }
+    const issueIndex: IssueIndexValue = {
+      patternIds: ['carry-over-cascade'],
+      teamId: 'horizon',
+      entries: [
+        {
+          patternId: 'carry-over-cascade' as const,
+          role: 'carryOver' as const,
+          sprintId: '45',
+          summary: 'Carried over',
+        },
+      ],
+    }
+
+    await storage.setSnapshot('horizon', '45', snapshot)
+    await expect(storage.getSnapshot('horizon', '45')).resolves.toEqual(snapshot)
+
+    await storage.setLatestPatterns('horizon', patterns)
+    await expect(storage.getLatestPatterns('horizon')).resolves.toEqual(patterns)
+
+    await storage.setPatternHistory('horizon', '45', patterns)
+    await expect(storage.getPatternHistory('horizon', '45')).resolves.toEqual(patterns)
+
+    await storage.setResolverIndex(resolverIndex)
+    await expect(storage.getResolverIndex()).resolves.toEqual(resolverIndex)
+
+    await storage.setConfig('horizon', config)
+    await expect(storage.getConfig('horizon')).resolves.toEqual(config)
+
+    await storage.setIssueIndex('PROJ-142', issueIndex)
+    await expect(storage.getIssueIndex('PROJ-142')).resolves.toEqual(issueIndex)
+
+    await storage.setRetroActions('horizon', retro)
+    await expect(storage.getRetroActions('horizon')).resolves.toEqual(retro)
+    await storage.setRetroActions('horizon', retroLinked)
+    await expect(storage.getRetroActions('horizon')).resolves.toEqual(retroLinked)
+
+    expect(client.data.has('echo:team:horizon:sprint:45')).toBe(true)
+    expect(client.data.has('echo:org:resolver-index')).toBe(true)
+  })
+
+  it('reads return null for missing keys (never throw)', async () => {
+    const storage = createForgeStorage(new FakeStorageClient())
+    await expect(storage.getSnapshot('nope', '1')).resolves.toBeNull()
+    await expect(storage.getLatestPatterns('nope')).resolves.toBeNull()
+    await expect(storage.getResolverIndex()).resolves.toBeNull()
+    await expect(storage.getConfig('nope')).resolves.toBeNull()
+    await expect(storage.getIssueIndex('PROJ-404')).resolves.toBeNull()
+    await expect(storage.getRetroActions('nope')).resolves.toBeNull()
+  })
+
+  it('corrupt stored value → null (logged), read failures → null', async () => {
+    const client = new FakeStorageClient()
+    client.data.set('echo:team:horizon:sprint:45', { garbage: true })
+    const storage = createForgeStorage(client)
+    await expect(storage.getSnapshot('horizon', '45')).resolves.toBeNull()
+
+    client.failGet = true
+    await expect(storage.getConfig('horizon')).resolves.toBeNull()
+  })
+
+  it('write failures surface StorageError with key + operation', async () => {
+    const client = new FakeStorageClient()
+    client.failSet = true
+    const storage = createForgeStorage(client)
+    await expect(storage.setSnapshot('horizon', '45', validSnapshot())).rejects.toMatchObject({
+      key: 'echo:team:horizon:sprint:45',
+      operation: 'setSnapshot',
+    })
+    await expect(storage.setConfig('horizon', createDefaultTeamConfig('horizon', 7))).rejects.toBeInstanceOf(
+      StorageError,
+    )
+  })
+})

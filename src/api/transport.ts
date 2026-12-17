@@ -1,4 +1,4 @@
-import { api, assumeTrustedRoute } from '@forge/api'
+import api, { assumeTrustedRoute } from '@forge/api'
 
 import { ApiError, RateLimitError } from '../utils/errors.js'
 import { withRetry } from '../utils/retry.js'
