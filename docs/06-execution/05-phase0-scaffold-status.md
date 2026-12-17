@@ -23,3 +23,17 @@ Repo: `echo-forge` (workspace `d:\projects\agent\echo`). Spec: user Phase-0 brie
 1. Types+Zod schemas (§7 storage) → storage wrappers → API clients (Agile/REST/Graph/Confluence)
 2. Snapshot builder → pattern engine (8 rules) → resolver index → forecast/health/trend
 3. Seeder (rich dataset) → agent/SKILL/MCP wiring → UI panels/admin → scheduler scanner
+
+---
+
+## Phase 1 — Type System & Validation Layer (implemented)
+
+Decision: Phase 1 shapes canonical, merged with full-scope fields patterns/UI need
+(`teamName`, `completionTiming`, `distinctExternalBlockerTeamCount`, `trendDetail`, `actionPath`, `managerName`, `ownerAccountId`).
+
+- `src/types/{pattern,snapshot,resolver,config,retro,health,issueIndex}.ts` — Zod schema per shape, types via `z.infer`; barrel in `src/types/index.ts`. `createDefaultTeamConfig` + `DEFAULT_PATTERN_THRESHOLDS` in `config.ts`.
+- `src/storage/keys.ts` — added `retroActionsKey`; header documents key→schema map.
+- `src/utils/errors.ts` — Phase 1 hierarchy: `EchoError(message,code,context?)`, `ApiError(message,statusCode,endpoint)`, `RateLimitError extends ApiError` (429 fixed), `StorageError(message,key,operation)`, `InsufficientDataError(required,found)`.
+- `src/engine/healthScore.ts` — added pure `computeTeamHealth(teamId, patterns, computedAt): HealthScore` (one deduction per active pattern, §13 penalties, Zod-validated); `patternDetector.ts` stub retargeted to `SprintSnapshot[] → DetectedPattern[]`.
+- Tests: `tests/types/{fixtures,snapshot,pattern,config,misc}.test.ts` + updated health/patternDetector/keys/errors tests. **Verified: `tsc` backend+frontend ✅, Vitest 30/30 ✅ coverage 100% (engine gate), `pnpm build` ✅. Lint still blocked by missing eslint/prettier config (Phase 0 blocker, unchanged).**
+- Out of scope (later phases): storage wrappers, API clients, snapshot builder, pattern rules, seeder, scheduler, UI.

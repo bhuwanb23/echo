@@ -1,5 +1,11 @@
 # Full Scope §7 — Storage Schema (complete; supersedes locked §6)
 
+> ⚠️ **Superseded in detail by Phase 1 implementation (canonical):** `src/types/*.ts` Zod schemas.
+> Phase 1 field names win (`plannedIssueKeys`, `issues[]`, `velocity`, `patternId`,
+> `sprintLookback`, flat `Record<accountId, ResolverRecord>`, `HealthScore` object,
+> `echo:team:{teamId}:retro-actions` key); full-scope-only fields retained in code are listed
+> in the Phase 1 plan. Treat the JSON below as historical design intent, not the build schema.
+
 All in Forge Storage. Pre-aggregated snapshots (typically <5KB — see 32KB note in `07-…`).
 
 ## 1. Sprint Snapshot — `echo:team:{teamId}:sprint:{sprintId}`
