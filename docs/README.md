@@ -47,6 +47,7 @@
 | 8. Worth-winning stress test | **ECHO v2 (O)** — repositioned as **pattern detector**: Groundhog Day Detector + Org Resolver Network + Sprint Forecast | "Memory" found crowded (Precedent/Decisio 7+, Once Bitten, ContextHeal, Sprint Autopsy) — but cross-sprint patterns/org resolver = 0 found. Rule: never pitch "memory" |
 | 9. **LOCKED spec** | **ECHO locked end-to-end definition (§1–18)** — canonical build blueprint in `05-product/echo-mvp/locked/` | Supersedes draft details: Pattern-3 rule tightened, RESPOND = sprint-boundary forecast, seeder = Day-1 priority, exact storage keys/scopes/actions/MCP/scheduler locked |
 | 10. **FULL SCOPE (current)** | **ECHO — Full Scope, Zero Cuts (§1–24)** in `05-product/echo-mvp/full-scope/` | Replaces all "cut if behind" logic: 8 patterns (window 8), trends, health score, Issue Panel + Project Page + Admin, Confluence retro parsing, config, 12 actions/5 MCP, rich 3-team/8-sprint seeder. Technical files (manifest/APIs) explicitly changeable during build |
+| 11. **Tech stack locked** | **TS5 strict · Forge · @forge/react10+React18 · esbuild+Vite · Zod4 · Vitest4 · pnpm · ESLint9/Prettier · typed Storage/API layers · GitHub Actions** → `02-platform/04-echo-tech-stack.md` | Zero non-Forge/Zod runtime deps; pure-function pattern engine; versions flagged ⚠️ for Day-1 verification (Forge React build pipeline, `@forge/storage` packaging, ESLint flat config, component exports, 5→8 pattern tests) |
 
 > ⚠️ Some competitor/claim details from earlier passes were **secondhand and unverified**
 > (e.g. exact repo names, Devpost gallery contents). Treat them as leads to verify, not facts.
@@ -69,7 +70,8 @@ docs/
 ├── 02-platform/                               ← What Forge / Teamwork Graph / Rovo actually allow
 │   ├── 01-forge-modules.md                    ← rovo:agent / rovo:skill / rovo:mcp / action
 │   ├── 02-teamwork-graph-api.md               ← Curated queries (Preview) vs Cypher (EAP), query table
-│   └── 03-rovo-agents-and-mcp.md              ← Agent limits, explicit-actions rule, MCP exposure
+│   ├── 03-rovo-agents-and-mcp.md              ← Agent limits, explicit-actions rule, MCP exposure
+│   └── 04-echo-tech-stack.md                  ← ★ TS/Vite/Zod/Vitest/pnpm stack, deps, CI gates (⚠️ verify)
 ├── 03-opportunities/                          ← Every idea considered (A–N), incl. rejected ones
 │   ├── README.md                              ← Opportunity map + comparison at a glance
 │   ├── A-knowledge-decay-radar.md

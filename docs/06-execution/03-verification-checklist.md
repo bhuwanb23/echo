@@ -46,6 +46,14 @@
 - [ ] Reconcile severity thresholds (Flow B vs §13) into one constants file (`utils/constants.ts`) before coding patterns.
 - [ ] Admin config storage (`echo:config:*`) query performance under `storage.query().where(startsWith)`.
 
+## Tech-stack verification (Pass 11 — `../02-platform/04-echo-tech-stack.md`)
+- [ ] `@forge/react` latest major + exported components (`DynamicTable` etc.) and `useProductContext` API; confirm Vite vs Forge-native frontend build for UI Kit.
+- [ ] Storage import path: `@forge/storage` package vs `storage` from `@forge/api` in current SDK; fix deps accordingly.
+- [ ] ESLint 9 flat config (`eslint.config.js`) + `@typescript-eslint` v8 rule names.
+- [ ] Versions exist/install: Zod ^4.6, Vitest ^4.1, Vite ^6, esbuild ^0.25, TS ^5.5 — pin exact working set in `package.json` Day 1.
+- [ ] TS script runners: `build:backend`/`seed` via tsx/ts-node (node can't run `.ts` directly).
+- [ ] Update Vitest pattern tests 5→8 patterns; keep engine pure-function boundary.
+
 ## Evidence hygiene (before quoting anything externally)
 - [ ] Re-verify: 23-min recovery (UC Irvine); 21%/14% (Bloomfire/HBR); $47–50K/dev/yr; $500K–2M/yr docs cost; 28d→3–5d onboarding.
 - [ ] Re-verify previous-winner titles/years (2022–2025) if cited in submission or video.
