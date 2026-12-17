@@ -1,0 +1,56 @@
+{
+  "name": "echo-forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ECHO — Cross-sprint pattern detection agent for Scrum teams (Atlassian Forge)",
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.backend.json && tsc --noEmit -p tsconfig.frontend.json",
+    "type-check:backend": "tsc --noEmit -p tsconfig.backend.json",
+    "type-check:frontend": "tsc --noEmit -p tsconfig.frontend.json",
+    "lint": "eslint src static tests scripts eslint.config.js vite.config.ts vitest.config.ts --max-warnings 0",
+    "lint:fix": "eslint src static tests scripts --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "pnpm build:backend && pnpm build:frontend",
+    "build:backend": "node scripts/build-backend.mjs",
+    "build:frontend": "vite build",
+    "forge:deploy": "forge deploy",
+    "forge:deploy:prod": "forge deploy --environment production",
+    "forge:tunnel": "forge tunnel",
+    "forge:logs": "forge logs",
+    "precommit": "pnpm type-check && pnpm lint"
+  },
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/react": "latest",
+    "@forge/resolver": "latest",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^4.6.0"
+  },
+  "devDependencies": {
+    "@forge/cli": "latest",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "@vitest/coverage-v8": "^4.1.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.5.0",
+    "vite": "^6.0.0",
+    "vitest": "^4.1.0"
+  }
+}

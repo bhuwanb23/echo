@@ -1,0 +1,311 @@
+# ECHO — Forge manifest (Phase 0 spine)
+# NOTE (verified vs live Forge docs, Dec 2026): module keys are `action:` (not rovo:action),
+# scheduler is `scheduledTrigger:`, rovo:mcp exposes `tools:`, UI modules need resource+render.
+# app.id below is a PLACEHOLDER — Forge CLI assigns the real id on first `forge create`/deploy.
+# Technical strings may change during build; verify with `forge lint` once CLI is installed.
+
+modules:
+  jira:issuePanel:
+    - key: echo-issue-panel
+      resource: main
+      resolver:
+        function: issuePanel
+      render: native
+      title: ECHO
+
+  jira:projectPage:
+    - key: echo-project-page
+      resource: main
+      resolver:
+        function: projectPage
+      render: native
+      title: ECHO Patterns
+
+  jira:adminPage:
+    - key: echo-admin-page
+      resource: main
+      resolver:
+        function: adminPage
+      render: native
+      title: ECHO Configuration
+
+  scheduledTrigger:
+    - key: echo-sprint-scanner
+      function: sprintScanner
+      interval: hour
+
+  rovo:agent:
+    - key: echo-agent
+      name: ECHO
+      description: >
+        Cross-sprint pattern detection agent. Detects recurring sprint failure
+        patterns and routes you to the fix.
+      prompt: >
+        You are ECHO, a cross-sprint pattern detection agent. Always lead with
+        the number (e.g. "5 of 8 sprints") and end with an action path (who to
+        talk to). Never parse prose; report structural evidence only.
+      skills:
+        - echo-pattern-detection
+
+  rovo:skill:
+    - key: echo-pattern-detection
+      source:
+        dir: skills/echo
+      dependencies:
+        tools:
+          - snapshot-sprint
+          - get-patterns
+          - get-pattern-detail
+          - find-resolver
+          - get-sprint-forecast
+          - add-retro-action
+          - link-retro-page
+          - get-team-health
+          - compare-teams
+          - seed-demo-data
+          - configure
+          - clear-data
+
+  action:
+    - key: snapshot-sprint
+      name: Snapshot Sprint
+      function: snapshotSprint
+      actionVerb: UPDATE
+      description: Captures a sprint snapshot and stores structural signals in Forge Storage.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+          description: Team ID or team name.
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: false
+          description: Sprint ID or "latest".
+
+    - key: get-patterns
+      name: Get Patterns
+      function: getPatterns
+      actionVerb: GET
+      description: Returns detected cross-sprint patterns for a team, with evidence and trends.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+
+    - key: get-pattern-detail
+      name: Get Pattern Detail
+      function: getPatternDetail
+      actionVerb: GET
+      description: Deep dive on one pattern type for a team.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+        patternType:
+          title: Pattern type
+          type: string
+          required: true
+          description: One of the 8 ECHO pattern types.
+
+    - key: find-resolver
+      name: Find Resolver
+      function: findResolver
+      actionVerb: GET
+      description: Finds people across the org who resolved similar blockers.
+      inputs:
+        blockerTeamName:
+          title: Blocker team
+          type: string
+          required: true
+
+    - key: get-sprint-forecast
+      name: Get Sprint Forecast
+      function: getSprintForecast
+      actionVerb: GET
+      description: Predicts sprint completion from velocity trends and top risks.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+
+    - key: add-retro-action
+      name: Add Retro Action
+      function: addRetroAction
+      actionVerb: UPDATE
+      description: Stores a retrospective action item for follow-through tracking.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: true
+        actionText:
+          title: Action text
+          type: string
+          required: true
+        patternType:
+          title: Pattern type
+          type: string
+          required: false
+        ownerName:
+          title: Owner name
+          type: string
+          required: false
+
+    - key: link-retro-page
+      name: Link Retro Page
+      function: linkRetroPage
+      actionVerb: UPDATE
+      description: Parses a Confluence retrospective page for structured action items.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: true
+        confluencePageId:
+          title: Confluence page ID
+          type: string
+          required: true
+
+    - key: get-team-health
+      name: Get Team Health
+      function: getTeamHealth
+      actionVerb: GET
+      description: Returns health score (0-100) and pattern summary for a team.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+
+    - key: compare-teams
+      name: Compare Teams
+      function: compareTeams
+      actionVerb: GET
+      description: Side-by-side pattern comparison of two teams.
+      inputs:
+        teamId1:
+          title: Team 1
+          type: string
+          required: true
+        teamId2:
+          title: Team 2
+          type: string
+          required: true
+
+    - key: seed-demo-data
+      name: Seed Demo Data
+      function: seedDemoData
+      actionVerb: UPDATE
+      description: Loads the full demo dataset (3 teams, 8 sprints, all 8 patterns).
+
+    - key: configure
+      name: Configure ECHO
+      function: configure
+      actionVerb: UPDATE
+      description: Updates team configuration and pattern thresholds.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: true
+        windowSize:
+          title: Window size
+          type: number
+          required: false
+          description: Sprint window, 4-12 (default 8).
+
+    - key: clear-data
+      name: Clear Data
+      function: clearData
+      actionVerb: UPDATE
+      description: Removes stored ECHO data for a team or all teams.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: true
+          description: Team ID or "all".
+
+  rovo:mcp:
+    - key: echo-mcp
+      name: ECHO Sprint Pattern Detection
+      tools:
+        - get-patterns
+        - get-pattern-detail
+        - find-resolver
+        - get-sprint-forecast
+        - get-team-health
+
+  function:
+    - key: issuePanel
+      handler: src/ui/issuePanel.issuePanel
+    - key: projectPage
+      handler: src/ui/projectPage.projectPage
+    - key: adminPage
+      handler: src/ui/adminPage.adminPage
+    - key: sprintScanner
+      handler: src/scheduled/scanner.sprintScanner
+    - key: snapshotSprint
+      handler: src/actions/snapshot.snapshotSprint
+    - key: getPatterns
+      handler: src/actions/patterns.getPatterns
+    - key: getPatternDetail
+      handler: src/actions/patternDetail.getPatternDetail
+    - key: findResolver
+      handler: src/actions/resolver.findResolver
+    - key: getSprintForecast
+      handler: src/actions/forecast.getSprintForecast
+    - key: addRetroAction
+      handler: src/actions/retroAction.addRetroAction
+    - key: linkRetroPage
+      handler: src/actions/retroPage.linkRetroPage
+    - key: getTeamHealth
+      handler: src/actions/teamHealth.getTeamHealth
+    - key: compareTeams
+      handler: src/actions/compareTeams.compareTeams
+    - key: seedDemoData
+      handler: src/actions/seedDemo.seedDemoData
+    - key: configure
+      handler: src/actions/configure.configure
+    - key: clearData
+      handler: src/actions/clearData.clearData
+
+resources:
+  - key: main
+    path: static
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:board-scope:jira-software
+    - read:sprint:jira-software
+    - read:issue:jira-software
+    - read:graph:jira
+    - read:graph:confluence
+    - read:confluence-content.all
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_FORGE_APP_ID
+  name: ECHO
+  description: Cross-sprint pattern detection agent for Scrum teams
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    enabled: true

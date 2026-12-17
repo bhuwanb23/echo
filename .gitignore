@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+static/dist/
+coverage/
+
+# forge
+.forge/
+.env*
+
+# logs / misc
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

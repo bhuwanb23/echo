@@ -1,0 +1,4 @@
+# Single-package workspace (echo-forge). Frontend lives in static/ but is built
+# from the root package (Vite root: static/) to keep one lockfile/dep graph.
+packages:
+  - '.'
