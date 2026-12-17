@@ -210,3 +210,45 @@ Audit of every §8.1–§8.5 case against the suites accumulated in Phases 1–7
 
 ### Next
 Submission prep only: `eslint.config.js`/`.prettierrc`, `forge lint` + deploy with a real `app.id` on Node ^24.22.1+, live-verify transport assumptions + Custom UI invoke wiring (unchanged from Phase 7's Next).
+
+---
+
+## Phase 9 — Build, Deploy & Environment (alignment done; deploy blocked on user prereqs)
+
+Goal: align the build to spec §9.1/§9.2 intent, verify manifest handler/resource paths against live Forge deploy expectations, then `forge lint` + deploy to staging. **Packaging decision (user): DEFAULT CLI bundling** — verified vs live Forge docs (Context7 `/websites/developer_atlassian_platform_forge`): by default the Forge CLI compiles/bundles function TS sources at deploy time, so manifest handlers stay `src/...` and no `app.package` block is needed. (The alternative — Preview *manual packaging* `app.package: {bundler: manual@2026, path: dist}` with handler paths resolving to pre-built JS — was rejected for this phase: it is a Preview API and only `forge lint` could prove the path rewriting, which is itself prereq-blocked. Revisit if deploy size/upload ever demands it.) Spec §9.1's esbuild-with-externals remains as the local/CI smoke build, not the deploy mechanism — a documented deviation from the spec's literal mechanism, matching its intent (Forge-provided `@forge/*` never bundled).
+
+### Research findings (live docs)
+- **Handlers:** default packaging consumes TS handler paths (`src/actions/snapshot.snapshotSprint` etc.) and bundles internally — current manifest `function:` section (16 handlers: 12 actions, scanner, 3 UI resolvers) is correct as-is. Manual packaging would instead require `<package.path>/<path>.js` per handler.
+- **Custom UI resources:** `resources[].path` must point at the **built** output containing `index.html` (docs examples: `static/<key>/build`). Ours pointed at the `static/` source root — **wrong for deploy**.
+- **Runtime:** docs example `app.runtime: {name: nodejs24.x, memoryMB: 256, architecture: arm64}` matches our manifest already (Phase 0) ✅.
+
+### Alignment changes made
+- [manifest.yml](manifest.yml): `resources.main.path` `static` → **`static/dist`** (the Vite `outDir`; verified `static/dist/index.html` exists after `pnpm build`). Header comment records the default-packaging decision. Handler paths unchanged (proven correct for default packaging); `vite.config.ts` unchanged (`@forge/react` stays external per §9.2 intent; `@forge/bridge` bundled since Phase 6) — manifest follows the build, not vice versa.
+- [scripts/build-backend.mjs](scripts/build-backend.mjs): externals trimmed to exactly what the backend imports — **`@forge/api`, `@forge/resolver`, `@forge/kvs`** (verified by grep over `src/`: `@forge/react`/`@forge/bridge` are frontend-only and dropped; spec's `@forge/storage` stays excluded — codebase uses `@forge/kvs`, Phase 2 deviation). Target `node18` → **`node24`** to match the declared `nodejs24.x` runtime (esbuild accepted it; build green).
+
+### §9.4 no-secrets audit
+Grep over `src/` and `static/src/` for `process.env`, API keys, secrets, passwords, bearer tokens: **no matches**. All Jira/Confluence access goes through `api.asUser()` in the transport seam; storage through `@forge/kvs` — no credentials in code. ✅
+
+### Verified (Phase 9, Node v24.6.0)
+- `tsc --noEmit` backend ✅ frontend ✅
+- Vitest **234/234** ✅ (33 files). Coverage gates ✅: engine **100%** (lcov lines 539/539; threshold-enforced run exit 0); api **93.4% stmts / 86.15% branches** (gate ≥85); storage **100% stmts / 94.11% branches** (gate ≥90).
+- `pnpm build` ✅ — backend smoke bundles emit `dist/{actions,ui,scheduled,engine}` (23 JS files incl. maps); frontend emits `static/dist/index.html` + assets. **Every one of the 16 manifest handlers resolves**: TS file exists with the named export ✓, smoke `dist/` JS counterpart present ✓; resource path `static/dist` contains built `index.html` ✓. Artifacts (`dist/`, `static/dist/`, `coverage/`, capture files) cleaned after.
+- `pnpm lint` ⚠️ still blocked by pre-existing missing `eslint.config.js`/`.prettierrc` (unchanged — not claimed passing).
+
+### Deploy runbook + outcome (NOT executed — prereqs unmet)
+`forge lint` was attempted and fails immediately on the environment, before any manifest validation:
+```
+Error: Unsupported Node.js version. The CLI requires Node.js ^22.23.4 || ^24.22.1 || >=26.12.1, but you're using Node.js v24.6.0.
+```
+User-performed prereqs, then execute in order:
+1. **Node ≥24.22.1** (or ^22.23.4 / ≥26.12.1): upgrade via nvm/fnm or the nodejs.org installer; confirm `node --version` and `pnpm exec forge --version`.
+2. **Real `app.id`**: `forge login`, register/create the app under your Atlassian account, and paste the issued id over the `REPLACE_WITH_FORGE_APP_ID` placeholder in [manifest.yml](manifest.yml) (never guess an id). Ensure the account has a Dev/Test site for the staging environment.
+3. `pnpm build` (resource path now requires `static/dist/` to exist at deploy time).
+4. `pnpm exec forge lint` → fix findings (manifest issues only; report rather than force).
+5. `pnpm exec forge deploy --environment staging` (equivalently `pnpm forge:deploy` after editing, or add `--environment staging`).
+6. Smoke: install into the Dev/Test site → AdminPage → **Seed Demo Data** (confirm) → ask ECHO a pattern question (RECALL) and a resolver question (REACH) → wait for / observe the hourly scanner (status on AdminPage) → IssuePanel badges on a seeded issue.
+7. Dev loop (optional): `pnpm forge:tunnel` — note tunnel needs the same prereqs and a deployed/`forge install`ed app context.
+8. **Production** (`forge deploy --environment production`, Marketplace listing): documented here only — **not executed** without a separate explicit go.
+
+### Next
+User prereqs (Node upgrade + real `app.id`) → runbook steps 3–6 above → live-verify the three documented transport assumptions (Teamwork Graph method/envelopes, `?accountId=` user endpoint, story-points field id) + Custom UI invoke wiring against a real site. `eslint.config.js`/`.prettierrc` creation (tech-stack §12) remains outstanding.

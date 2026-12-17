@@ -3,6 +3,10 @@
 # scheduler is `scheduledTrigger:`, rovo:mcp exposes `tools:`, UI modules need resource+render.
 # app.id below is a PLACEHOLDER — Forge CLI assigns the real id on first `forge create`/deploy.
 # Technical strings may change during build; verify with `forge lint` once CLI is installed.
+# Phase 9 (verified vs live docs): DEFAULT packaging — the Forge CLI webpack-bundles the TS
+# handlers below (`src/...`) at deploy time, so no `app.package` block and no dist JS paths.
+# The esbuild backend script is a local/CI smoke build only. resources.main.path points at the
+# BUILT frontend (Vite outDir static/dist, containing index.html), not the static/ source root.
 # Phase 4 note: array-valued inputs (labels/components/teamIds) are declared `type: string`
 # (comma-separated) because manifest input types are limited; handlers also accept real arrays.
 
@@ -357,7 +361,7 @@ modules:
 
 resources:
   - key: main
-    path: static
+    path: static/dist
 
 permissions:
   scopes:
