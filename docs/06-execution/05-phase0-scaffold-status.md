@@ -139,3 +139,29 @@ Hourly scanner in [src/scheduled/scanner.ts](src/scheduled/scanner.ts) replacing
 
 ### Next
 UI panels (Phase 6 — including a possible delivery surface for the persisted notification record) → demo seeder implementation behind the `seedDemoData` stub (Phase 7).
+
+---
+
+## Phase 6 — UI Layer / Custom UI (implemented)
+
+Decision (confirmed in plan Q&A): **Custom UI on the Phase 0 scaffold**, not Forge UI Kit (deprecated; `@forge/ui-kit` not installed). One React app in [static/src/](static/src/) serves all three surfaces, routed by Forge context; the spec's UI Kit component list became hand-built equivalents in `static/src/components/ui.tsx` + `styles.css`. New dependency: `@forge/bridge` (installed; bundled by Vite — removed from rollup externals; `resolve.alias` in [vite.config.ts](vite.config.ts) mirrors the tsconfig `@`/`@types` paths so frontend schemas reuse backend type modules).
+
+- **Invoke contract (verified vs live Forge docs, Context7):** frontend `invoke(functionKey, payload)` ↔ backend `@forge/resolver` definitions; one function module exposes many keys. In the installed `@forge/resolver` 2.0.2 the `Resolver` class default export doesn't typecheck under NodeNext from our side, so resolvers use the named **`makeResolver({key: handler})`** helper — manifest unchanged (verified `src/ui/{issuePanel,projectPage,adminPage}.<name>` handlers already declared). Context: `view.getContext()` from the bridge; shape varies by module, parsed defensively in `static/src/lib/context.ts` (moduleKey/extension fallbacks) and route-derived (unit-tested).
+- **Issue-index enrichment (new backend prereq):** `enrichIssueIndex` in [src/actions/shared.ts](src/actions/shared.ts), called best-effort in `snapshotSprint` after detection (scanner inherits it). Structural role→pattern mapping gated on the pattern being **active**: carried→`carry-over-cascade`, injected→`chronic-scope-injection`, blocked-issue/blocker→`recurring-external-blocker`, completed-in-late-window→`late-completion-clustering`. Sprint rows replaced, `patternIds` unioned. Velocity-decay/bottleneck/retro/dependency patterns have no single-issue role → no badges (documented limitation). Engine untouched.
+- **Scanner status (new):** `ScannerStatus{lastRunAt, teamsProcessed, snapshotsCreated, patternsDetected}` persisted every run at `echo:org:scanner-status` (+ storage methods); `patternsDetected` = active-pattern count summed over teams snapshotted that run.
+- **Resolvers** ([src/ui/](src/ui/), factories over injected deps delegating to the Phase 4 action factories — same in-process pattern as the scanner):
+  - `issuePanel.getIssueBadges` — index join vs latest active patterns; empty → `{badges: []}` → panel renders nothing.
+  - `projectPage.getDashboard` — **auto-resolve:** context `projectKey` → `listBoards` match → `boardId` → registry team whose config matches; explicit switcher `teamId` wins; no match → `{teamId: null, teams}` picker payload. Returns health (via `teamHealth` handler: trend + previousScore), sorted patterns, forecast, last-8 velocity (now incl. `sprintId`), retro actions, latest notification. `findResolverForPattern` derives labels/components/projectKey from the latest snapshot's blocked issues (frequency-sorted, top 3) and delegates. `addRetroAction`/`linkRetroPage`/`compareTeams` straight delegates.
+  - `adminPage` — `listBoards`, `getAdminState` (configs + scanner status), `configureTeam` (teamId from projectKey slug `hor`, fallback `board-{id}`), `seedDemoData`/`clearData` delegates.
+- **Frontend views:** IssuePanel (badge + "Seen in N of last M sprints"; View Pattern → `rovo.open` prompt — no reliable project-page deep-link base in context, agent route is the dependable path); ProjectPage (health widget with band colors/arrow/delta, expandable patterns table with Details/Find Resolver (blocker patterns)/Add Retro modals, velocity bars, forecast panel, retro tracker with derived status — resolved→Followed Through, unresolved+still-active→Violated, else Pending — Link Retro Page modal, Compare Teams worst-first; notification banner with Open-in-Rovo); AdminPage (discovery checkboxes→enable, per-team config incl. threshold inputs, demo controls with honest Phase 7 stub messaging, clear-all confirmation, scanner status).
+- **Deviations noted:** UI Kit names → hand-built components; sprint lookback **4–12** (Zod schema) vs spec text 4–20; Compare Teams **not role-gated** (no reliable role signal in context — visible to all page viewers); no DOM/component render tests (no jsdom environment — pure helpers + resolvers tested instead).
+
+### Verified (Phase 6, Node v24.6.0)
+- `tsc --noEmit` backend ✅ frontend ✅
+- Vitest **213/213** ✅ (32 files): +36 tests — enrichment role mapping/active-gating/merge semantics, badge join + empty cases, dashboard auto-resolve/override/picker, resolver-input derivation, retro/compare delegates, admin boards/state/configure slug/seed-stub/clear, scanner-status persistence + storage round-trip, frontend pure helpers (8-pattern meta completeness, health bands, retro status, context parsing/routing).
+- Coverage gates ✅: engine **100%** (untouched); api ≥85 (93.4 stmts); storage **100%** stmts. Resolvers/frontend ungated by design (like actions).
+- `pnpm build` ✅ (backend esbuild incl. resolvers; Vite frontend bundles `@forge/bridge` + shared Zod schemas). Artifacts cleaned after.
+- `pnpm lint` ⚠️ still blocked by pre-existing missing `eslint.config.js`/`.prettierrc` (unchanged — not claimed passing). `forge lint` still blocked (Node ^24.22.1+ required vs local 24.6.0, placeholder `app.id`) — Custom UI invoke wiring is docs-verified but **not CLI/live-verified**.
+
+### Next
+Demo seeder implementation behind the `seedDemoData` stub (Phase 7) — the admin Seed button already surfaces counts honestly once it lands.

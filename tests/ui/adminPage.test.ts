@@ -10,7 +10,7 @@ import { ISO } from '../types/fixtures.js'
 function makeTransport(): FakeTransport {
   return new FakeTransport({
     jira: async (path) => {
-      if (path.includes('/rest/agile/1.0/board')) {
+      if (path.includes('/rest/agile/1.0/board?startAt=')) {
         return jsonResponse({
           values: [
             { id: 7, name: 'Horizon Board', type: 'scrum', location: { projectKey: 'HOR' } },
@@ -21,6 +21,9 @@ function makeTransport(): FakeTransport {
           maxResults: 50,
           total: 2,
         })
+      }
+      if (path.includes('/sprint')) {
+        return jsonResponse({ values: [], isLast: true, startAt: 0, maxResults: 50 })
       }
       throw new Error(`unexpected jira path ${path}`)
     },
