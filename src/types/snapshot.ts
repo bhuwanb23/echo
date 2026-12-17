@@ -26,6 +26,11 @@ export const IssueDetailSchema = z.object({
   carriedFromSprintId: z.string().nullable(),
   externalBlockerTeamId: z.string().nullable(),
   externalBlockerAccountId: z.string().nullable(),
+  // Phase 3: captured at snapshot-build time (already fetched from Jira);
+  // feeds ResolverRecord topLabels/topComponents (§3.3). Defaults keep
+  // pre-Phase-3 fixtures valid.
+  labels: z.array(z.string()).default([]),
+  components: z.array(z.string()).default([]),
 })
 export type IssueDetail = z.infer<typeof IssueDetailSchema>
 

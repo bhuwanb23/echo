@@ -9,6 +9,7 @@ export * from './config.js'
 export * from './retro.js'
 export * from './health.js'
 export * from './issueIndex.js'
+export * from './forecast.js'
 
 export interface HandlerEvent {
   payload?: Record<string, unknown>

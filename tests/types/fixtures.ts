@@ -30,6 +30,8 @@ export function validSnapshot(overrides: Partial<SprintSnapshot> = {}): SprintSn
         carriedFromSprintId: null,
         externalBlockerTeamId: null,
         externalBlockerAccountId: null,
+        labels: ['backend'],
+        components: ['API'],
       },
     ],
     velocity: 21,

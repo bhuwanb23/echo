@@ -131,6 +131,16 @@ export async function listSprints(
   })
 }
 
+/** Single sprint metadata (§3.1 Step 1): dates + state for one sprint. */
+export async function getSprint(
+  boardId: number,
+  sprintId: number,
+  transport: ForgeTransport = defaultForgeTransport,
+): Promise<Sprint> {
+  const path = `/rest/agile/1.0/board/${boardId}/sprint/${sprintId}`
+  return getJsonParsed(SprintSchema, transport, 'jira', path)
+}
+
 const SPRINT_ISSUE_FIELDS = [
   'summary',
   'status',

@@ -15,6 +15,11 @@ export type ChangelogItem = z.infer<typeof ChangelogItemSchema>
 export const ChangelogEntrySchema = z.object({
   created: z.string(),
   items: z.array(ChangelogItemSchema),
+  // Phase 3: who made this change (injector/resolver attribution). Tolerated
+  // as absent — older payloads and some endpoints omit it.
+  author: z
+    .object({ accountId: z.string().optional(), displayName: z.string().optional() })
+    .nullish(),
 })
 export type ChangelogEntry = z.infer<typeof ChangelogEntrySchema>
 
