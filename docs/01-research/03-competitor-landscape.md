@@ -1,0 +1,62 @@
+# 03 — Competitor Landscape (Codegeist 2026)
+
+> ⚠️ **Confidence note:** The first platform pass quoted 6 competitor teams secondhand; a later pass
+> could not independently fetch the Devpost gallery and flagged that list as *plausible but unverified*.
+> A final sweep then reported 8+ public GitHub repos. **Verify yourself in ~2 minutes** before acting:
+> open the Codegeist 2026 Devpost gallery and search "blast", "radius", "signal", "notification".
+> See `../06-execution/03-verification-checklist.md`. Directionally, saturation is near-certain either way.
+
+## 🔴 Saturated: "Blast Radius" / pre-ship risk (REJECTED — see Opportunity F)
+
+Representative repos reported across passes (treat names as leads, verify on GitHub/Devpost):
+
+| Repo / team (as reported) | Angle |
+|---|---|
+| W1nnnd/blast-radius | Teamwork Graph release-risk verdicts, evidence, checklists, suggested reviewers |
+| venkatarohithpesala/blast-radius | Breaking API changes in Bitbucket PRs → migration tasks in Jira |
+| waw666waw666/blastradius-for-jira | Permission-aware map: linked issues, decision pages, PRs, incidents, people; deterministic rules |
+| zuzzzuz/blastradius | Specialized Industries + all 4 bonus prizes; `rovo:agent` + `rovo:mcp` + Graph connector |
+| vanshwadhwa24/blast-radius | Issue → linked issues, past incidents, Confluence decisions/runbooks, usual owners |
+| monudevdil0301-ux (BlastRadius) | "Architectural impact sentry" on Forge; risk scores, cascading shockwaves |
+| Khanhtnq (BlastRadius Sentinel) | Deterministic scores from PR diffs; Cypher traversal of downstream microservices |
+| Vaishnavishrivastav (BlastRadius) | "Release & Decision Confidence Gate"; Ship Confidence Score 0–100 |
+| palashpawar (Blast Radius) | Linked services, incidents, concurrent changes; risk 0–100 |
+| shaikhabdul2015-max (AegisGate) | Cascading dependencies, blast %, MTTR, executable canary/rollback runbooks |
+| cocvn157 (ChaosGuard / ReleaseGate) | GameDay blast radius + error-budget gate; canary/Latency/SLO scoring |
+| Weoxx62 (TraceGate) | BFS transitive blast radius + FMEA scoring |
+
+Plus a **shipping Marketplace app**, "Group Blast Radius" (Lintelworks) — shows every place a Jira
+group is referenced (permission schemes, roles, notification schemes, security levels, filters).
+
+**Verdict:** ≥8 distinct teams on GitHub alone, likely more on Devpost. This is the single most
+literal reading of "build with context" over a product literally called the Teamwork Graph —
+of course thousands of entrants landed there. **Innovation (20%) would score near zero.**
+
+## 🟠 Noticeably template-shaped submissions (judge-recognition risk)
+
+Several repos (AegisGate, ChaosGuard, TraceGate, ReleaseGate, …) share suspiciously similar scaffolding:
+SHA-256 "cryptographic seal" + deterministic policy engine + Rovo agent + MCP + Graph connector +
+all four bonus prizes. This looks like output of a common AI-generated template.
+**Anything that *looks* like that template risks Innovation/Implementation penalties.**
+Design language, naming, and demo should read as human and product-specific.
+
+## 🟡 Moderately occupied
+
+- **Stale docs / Knowledge Decay** — the obvious Confluence pain; multiple teams plausibly here.
+- **Handoff Brief** — at least one Codegeist 2026 entry reported, using `atlassianUserAssignedJiraWorkItems`,
+  `jiraWorkItemComments`, `atlassianUserContent`, `confluencePageContributors`. Differentiable via
+  trigger (auto on team-change) + traversal richness, but not empty. → Opportunity K.
+- **Goal/OKR health scoring** (Drift's first framing) — empty *within Codegeist* per sweep, but a
+  mature SaaS category outside Atlassian (Gtmhub, Lattice, Perdoo, Asana Goals). Judges may not
+  register it as novel even if no entrant built it. → Opportunity G.
+
+## 🟢 Reported white space (final sweep)
+
+- **Notification triage** (Signal) — no competitor found in the searched landscape.
+- **Unexpected-work / sprint-drift detection** (Tempo) — in-flight scope monitoring; distinct from
+  pre-release risk and from OKR dashboards.
+- **Cross-team dependency negotiation** (Compass) — inter-team blockers aged & surfaced proactively.
+- **Goal-drift *alerting*** (Signal-reframed / Drift v2) — intervene ("tell X now") instead of reporting.
+
+> Absence of evidence ≠ evidence of absence. Re-run the Devpost/GitHub searches at build time
+> and log results in `../appendix/source-notes.md`.

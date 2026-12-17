@@ -1,0 +1,25 @@
+# Decision Matrix — Opportunities vs. Judging Criteria
+
+> Qualitative scores (● strong ◐ medium ○ weak) synthesised from the agent passes.
+> "Competition" = crowding found in Codegeist 2026 landscape. Use to sanity-check, not as math.
+
+| Idea | Innovation | Implementation (deterministic?) | Design (in-product?) | Impact (universality) | Presentation (<2 min?) | Competition | Verdict |
+|---|---|---|---|---|---|---|---|
+| A Knowledge Decay Radar | ◐ (obvious Confluence pain) | ○ (staleness inference fuzzy) | ◐ (score page risk) | ● ($500K–2M/yr rot) | ◐ | ◐ crowded-obvious | Superseded |
+| B Context Bridge / ContextPilot | ◐ | ○ (many explicit actions; NL retrieval) | ● (in-issue panel) | ● ($50K/dev/yr) | ● ("7 tabs → 1") | ◐–○ | Superseded |
+| C Onboarding Autopilot | ◐ (Frank-adjacent) | ○ (buddy depends on KB wiring) | ◐ | ● ($7.5–28K/hire) | ◐ | ◐ | Parked |
+| D Jira for Humans | ◐ | ○ (NL→query + write actions) | ● | ● (non-eng abandonment) | ● | ○ (less crowded) | Parked |
+| E Incident Memory | ◐ | ◐ (joins beyond minimal set) | ● (incident comment) | ◐ (SRE-focused) | ◐ (needs scenario) | ◐ (Runbook Rabbit precedent) | Parked |
+| F Blast Radius | ○ (8+ repos) | ◐ (honest version needs EAP Cypher) | ● | ● | ● | 🔴 saturated | **Rejected** |
+| G Drift (v1 dashboard) | ◐ (mature OKR category) | ● (pure traversal+arithmetic) | ○ (passive score) | ◐ (quarterly, leadership) | ◐ | ○ empty *in hackathon* | Evolved → alerting |
+| G′ Drift (alerting v2) | ● | ● | ● | ◐ | ● | ○ | Principle kept; wedge changed |
+| **H Signal** | **● (no competitor found)** | **● (curated joins + rubric)** | **● (brief comes to you)** | **● (every Jira user, hourly)** | **● (47→3 in 60s)** | **○ white space (verify)** | **★ Build** |
+| I Tempo | ● | ● (stateful, slightly more) | ● (drift alert) | ◐ (sprint-cadenced) | ◐ (staged scenario) | ○ | Runner-up 1 |
+| J Compass | ● | ● | ● (alert to both teams) | ◐ (multi-team orgs) | ◐ (needs blocked scenario) | ○ | Runner-up 2 |
+| K Handoff | ◐ (1+ competitor) | ● | ● (issue comment) | ◐ (transfer moments only) | ● | ◐ | Parked |
+
+## Reading the matrix
+
+- The finalists (H/I/J) win by *combination*: no ○ anywhere, curated-query feasible, brief/alert delivery.
+- F fails only on Innovation/competition — a reminder that a great-sounding idea can still be a losing submission.
+- Any future idea should be scored on this table **before** a line of code, including a fresh white-space search.

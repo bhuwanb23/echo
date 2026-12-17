@@ -1,0 +1,22 @@
+# Verification Checklist — Do These First (Day 1)
+
+> Each item exists because a claim in the research conversations was flagged unverified.
+> Tick, date, and record results in `../appendix/source-notes.md`.
+
+## Competition (white-space claims)
+- [ ] Open the Codegeist 2026 Devpost project gallery; search: `blast`, `radius`, `signal`, `notification`, `triage`, `tempo`, `drift`, `goal`, `handoff`, `stale`.
+- [ ] GitHub search (Codegeist 2026 topic/recent repos): same terms; skim for notification-triage or sprint-drift entries.
+- [ ] Confirm/refute: 8+ blast-radius repos; a competing "Handoff Brief"; any Signal-like entry.
+- [ ] Decide category (Software vs Business Teams) based on observed crowd.
+
+## Platform (build feasibility)
+- [ ] Confirm Teamwork Graph **curated queries** status (Preview vs EAP) in current Atlassian Forge docs/changelog.
+- [ ] Test at least 3 needed curated queries on a free/test org (`atlassianUserAssignedJiraWorkItems`, `teamworkGraph_teamUsers`, `jiraWorkItemComments`).
+- [ ] Confirm exact scope strings per object type; note the 25-row paging behaviour live.
+- [ ] Confirm Forge module syntax: `rovo:agent`, `rovo:skill` (SKILL.md rules), single `rovo:mcp`, `app.rovo` requirement.
+- [ ] Spike: fetch a user's notifications/activity through an action. **This is the Signal go/no-go gate.**
+
+## Evidence hygiene (before quoting anything externally)
+- [ ] Re-verify: 23-min recovery (UC Irvine); 21%/14% (Bloomfire/HBR); $47–50K/dev/yr; $500K–2M/yr docs cost; 28d→3–5d onboarding.
+- [ ] Re-verify previous-winner titles/years (2022–2025) if cited in submission or video.
+- [ ] Replace every unverified figure in public copy with a checked primary source or drop it.
