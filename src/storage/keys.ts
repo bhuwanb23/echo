@@ -1,4 +1,16 @@
-/** Forge Storage key builders (locked §7). Single source of truth. */
+/**
+ * Forge Storage key builders (Phase 1 §1.2). Single source of truth —
+ * no dynamic key construction outside this module / the storage wrapper.
+ *
+ * Key → value schema map:
+ *   echo:team:{teamId}:sprint:{sprintId}        → SprintSnapshot
+ *   echo:team:{teamId}:patterns:latest          → DetectedPattern[]
+ *   echo:team:{teamId}:patterns:history:{id}    → DetectedPattern[]
+ *   echo:team:{teamId}:retro-actions            → RetroAction[]
+ *   echo:org:resolver-index                     → Record<string, ResolverRecord>
+ *   echo:config:{teamId}                        → TeamConfig
+ *   echo:issue-index:{issueKey}                 → IssueIndexValue
+ */
 
 export const sprintSnapshotKey = (teamId: string, sprintId: string): string =>
   `echo:team:${teamId}:sprint:${sprintId}`
@@ -10,6 +22,8 @@ export const patternsLatestKey = (teamId: string): string =>
 
 export const patternsHistoryKey = (teamId: string, sprintId: string): string =>
   `echo:team:${teamId}:patterns:history:${sprintId}`
+
+export const retroActionsKey = (teamId: string): string => `echo:team:${teamId}:retro-actions`
 
 export const teamConfigKey = (teamId: string): string => `echo:config:${teamId}`
 

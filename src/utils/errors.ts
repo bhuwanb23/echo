@@ -1,51 +1,66 @@
-export class EchoError extends Error {
-  readonly code: string
+/** Phase 1 §1.3 error hierarchy. No untyped catches at API/storage boundaries. */
 
-  constructor(message: string, code: string) {
+export class EchoError extends Error {
+  code: string
+  readonly context?: Readonly<Record<string, unknown>>
+
+  constructor(message: string, code: string, context?: Readonly<Record<string, unknown>>) {
     super(message)
     this.name = 'EchoError'
     this.code = code
+    if (context !== undefined) {
+      this.context = context
+    }
   }
 }
 
 export class ApiError extends EchoError {
-  readonly status: number
+  readonly statusCode: number
+  readonly endpoint: string
 
-  constructor(message: string, status: number) {
-    super(message, 'API_ERROR')
+  constructor(message: string, statusCode: number, endpoint: string) {
+    super(message, 'API_ERROR', { statusCode, endpoint })
     this.name = 'ApiError'
-    this.status = status
+    this.statusCode = statusCode
+    this.endpoint = endpoint
+  }
+}
+
+export class RateLimitError extends ApiError {
+  readonly retryAfterMs: number
+
+  constructor(message: string, endpoint: string, retryAfterMs: number) {
+    super(message, 429, endpoint)
+    this.name = 'RateLimitError'
+    this.code = 'RATE_LIMIT'
+    this.retryAfterMs = retryAfterMs
   }
 }
 
 export class StorageError extends EchoError {
-  constructor(message: string) {
-    super(message, 'STORAGE_ERROR')
+  readonly key: string
+  readonly operation: string
+
+  constructor(message: string, key: string, operation: string) {
+    super(message, 'STORAGE_ERROR', { key, operation })
     this.name = 'StorageError'
+    this.key = key
+    this.operation = operation
   }
 }
 
 export class InsufficientDataError extends EchoError {
-  readonly sprintsFound: number
   readonly required: number
+  readonly found: number
 
-  constructor(sprintsFound: number, required: number) {
+  constructor(required: number, found: number) {
     super(
-      `Insufficient sprint history: found ${sprintsFound}, need ${required}`,
+      `Insufficient sprint history: found ${found}, need ${required}`,
       'INSUFFICIENT_DATA',
+      { required, found },
     )
     this.name = 'InsufficientDataError'
-    this.sprintsFound = sprintsFound
     this.required = required
-  }
-}
-
-export class RateLimitError extends EchoError {
-  readonly retryAfterMs: number
-
-  constructor(retryAfterMs: number) {
-    super('Rate limit hit', 'RATE_LIMIT')
-    this.name = 'RateLimitError'
-    this.retryAfterMs = retryAfterMs
+    this.found = found
   }
 }

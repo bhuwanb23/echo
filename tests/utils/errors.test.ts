@@ -9,14 +9,33 @@ import {
 } from '../../src/utils/errors.js'
 import { withRetry } from '../../src/utils/retry.js'
 
-describe('typed errors', () => {
+describe('typed errors (Phase 1 hierarchy)', () => {
   it('carries codes and fields', () => {
-    expect(new ApiError('boom', 429).code).toBe('API_ERROR')
-    expect(new ApiError('boom', 429).status).toBe(429)
-    expect(new StorageError('x').code).toBe('STORAGE_ERROR')
-    expect(new InsufficientDataError(2, 6).sprintsFound).toBe(2)
-    expect(new RateLimitError(250).retryAfterMs).toBe(250)
+    const api = new ApiError('boom', 503, '/rest/api/3/issue/PROJ-1')
+    expect(api.code).toBe('API_ERROR')
+    expect(api.statusCode).toBe(503)
+    expect(api.endpoint).toBe('/rest/api/3/issue/PROJ-1')
+    expect(api).toBeInstanceOf(EchoError)
+
+    const storage = new StorageError('bad read', 'echo:team:t1:sprint:1', 'get')
+    expect(storage.code).toBe('STORAGE_ERROR')
+    expect(storage.key).toBe('echo:team:t1:sprint:1')
+    expect(storage.operation).toBe('get')
+
+    const insufficient = new InsufficientDataError(6, 2)
+    expect(insufficient.required).toBe(6)
+    expect(insufficient.found).toBe(2)
+    expect(insufficient.message).toContain('found 2, need 6')
+
+    const rateLimited = new RateLimitError('slow down', '/rest/agile/1.0/sprint/1', 250)
+    expect(rateLimited.retryAfterMs).toBe(250)
+    expect(rateLimited.statusCode).toBe(429)
+    expect(rateLimited.code).toBe('RATE_LIMIT')
+    expect(rateLimited).toBeInstanceOf(ApiError)
+
     expect(new EchoError('x', 'X').code).toBe('X')
+    expect(new EchoError('x', 'X', { k: 1 }).context).toEqual({ k: 1 })
+    expect(new EchoError('x', 'X').context).toBeUndefined()
   })
 })
 

@@ -1,28 +1,14 @@
-export type PatternSeverity = 'critical' | 'high' | 'medium'
-export type PatternTrend = 'worsening' | 'improving' | 'stable' | 'new'
-
-export const PATTERN_TYPES = [
-  'recurring-external-blocker',
-  'chronic-scope-injection',
-  'retro-not-followed',
-  'velocity-decay',
-  'bottleneck-person',
-  'carry-over-cascade',
-  'late-completion-clustering',
-  'dependency-concentration',
-] as const
-
-export type PatternType = (typeof PATTERN_TYPES)[number]
-
-export interface DetectedPattern {
-  type: PatternType
-  severity: PatternSeverity
-  trend: PatternTrend
-  active: boolean
-  summary: string
-  sprintCount: number
-  windowCount: number
-}
+/**
+ * Type barrel (Phase 1). Every data shape is a Zod schema in a domain file;
+ * TS types are inferred via z.infer. Handler scaffolding types stay here.
+ */
+export * from './pattern.js'
+export * from './snapshot.js'
+export * from './resolver.js'
+export * from './config.js'
+export * from './retro.js'
+export * from './health.js'
+export * from './issueIndex.js'
 
 export interface HandlerEvent {
   payload?: Record<string, unknown>
