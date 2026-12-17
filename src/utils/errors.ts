@@ -18,8 +18,13 @@ export class ApiError extends EchoError {
   readonly statusCode: number
   readonly endpoint: string
 
-  constructor(message: string, statusCode: number, endpoint: string) {
-    super(message, 'API_ERROR', { statusCode, endpoint })
+  constructor(
+    message: string,
+    statusCode: number,
+    endpoint: string,
+    context?: Readonly<Record<string, unknown>>,
+  ) {
+    super(message, 'API_ERROR', { statusCode, endpoint, ...context })
     this.name = 'ApiError'
     this.statusCode = statusCode
     this.endpoint = endpoint
