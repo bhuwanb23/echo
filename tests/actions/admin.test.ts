@@ -12,9 +12,12 @@ import { ISO, validPattern, validSnapshot } from '../types/fixtures.js'
 
 const event = (payload: Record<string, unknown>): HandlerEvent => ({ payload })
 
-describe('seedDemoData action (Phase 7 stub)', () => {
-  it('never reports success; confirm gate enforced by schema', async () => {
-    const handler = createSeedDemoDataHandler({ nowIso: () => ISO })
+describe('seedDemoData action (Phase 7 seeder; full suite in seedDemo.test.ts)', () => {
+  it('confirm gate enforced by schema; confirm=true seeds', async () => {
+    const handler = createSeedDemoDataHandler({
+      storage: createForgeStorage(new FakeStorageClient()),
+      nowIso: () => ISO,
+    })
     await expect(handler(event({ confirm: false }))).resolves.toEqual({
       success: false,
       teamsSeeded: 0,
@@ -22,8 +25,9 @@ describe('seedDemoData action (Phase 7 stub)', () => {
       patternsGenerated: 0,
     })
     await expect(handler(event({ confirm: true }))).resolves.toMatchObject({
-      success: false,
-      teamsSeeded: 0,
+      success: true,
+      teamsSeeded: 3,
+      sprintsSeeded: 24,
     })
     await expect(handler(event({}))).rejects.toThrow()
   })

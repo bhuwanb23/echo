@@ -165,3 +165,25 @@ Decision (confirmed in plan Q&A): **Custom UI on the Phase 0 scaffold**, not For
 
 ### Next
 Demo seeder implementation behind the `seedDemoData` stub (Phase 7) — the admin Seed button already surfaces counts honestly once it lands.
+
+---
+
+## Phase 7 — Demo Seeder (implemented) — MVP roadmap complete (Phases 0–7)
+
+The `seedDemoData` stub is now a real seeder: deterministic, API-free, storage-only. Pure builders in [src/demo/seedData.ts](src/demo/seedData.ts) (fixed anchor calendar Sprint 38–45 ending 2026-12-15, index-cycled pools, no randomness) craft 3 teams × 8 sprints; the handler in [src/actions/seedDemo.ts](src/actions/seedDemo.ts) writes through the production `ForgeStorage` wrapper and never touches the transport (proven in tests with a throwing fake transport). Patterns are produced by the **real `detectPatterns`** over the synthetic snapshots (user decision) — per-sprint prefixes feed `patterns:history:{sprintId}`, the full run feeds `patterns:latest`; `enrichIssueIndex` and `computeTeamHealth` run per sprint/team exactly as in production. The org resolver index is **hand-authored** (10 records) because the production builder enriches via Graph APIs and §7.1 forbids API calls.
+
+- **Horizon Squad** (board 101): completion rates exactly `[.88,.85,.82,.78,.75,.71,.68,.64]`; Auth blocks in **6 of 8** sprints (tuned from §7.1's 5 so the ratio reaches critical; Dana Reyes `dana-001` resolves the blocked issues → P5 critical); Alex Chen (`alex-001`, Product) injects in 6 of 8 (team + individual P2 instances); retro action at Sprint 43 with Auth blocking in 44+45 → P3 critical; `PROJ-142` carried Sprints 41–45 (the one key outside the `HORIZ-` range, per §7.3) → P6; Sprints 41–44 ≥60% late completions → P7 high; Sprint 42 blocked by 4 teams + Sprint 44 by 3 → P8 high. **All 8 patterns fire** — verified by test against stored latest patterns.
+- **Computed-severity deviations from §7.1 narrative (detector thresholds win):** velocity-decay computes **medium** (last-3 drop 7pts; critical needs >20) and carry-over computes **high** (5-sprint streak; critical needs 6). P1/P2/P3/P5 critical, P7/P8 high as specified.
+- **Auth Squad** (board 102): Dana sole resolver of Payments-blocked work in 7 of 8 → bottleneck-person instance (+ recurring-blocker from Payments). Health is engine-computed from those patterns, not the narrative 44/100.
+- **Falcon Squad** (board 103): high stable completion, no blockers/injectors → detector finds nothing (compare-teams contrast + REACH source). Ravi Sharma (`ravi-001`): 3 resolved FALC payments issues, avg 1.2 days — `matchResolvers` ranks him first for a Payments query (test-verified).
+- Returns `{success: true, teamsSeeded: 3, sprintsSeeded: 24, patternsGenerated: 11}` (9 Horizon + 2 Auth + 0 Falcon instances). `confirm: false` keeps the honest-zeros path. **Idempotent:** re-seeding overwrites the same keys (test-verified deep-equal); non-demo teams untouched. Admin seed copy updated from stub honesty text to neutral demo description.
+
+### Verified (Phase 7, Node v24.6.0)
+- `tsc --noEmit` backend ✅ frontend ✅
+- Vitest **221/221** ✅ (33 files): confirm gate (storage untouched + zero transport calls on a throwing fake), 24 snapshots/configs/registry/retro/health persisted, detector proof (all 8 patternIds on Horizon with computed severities; Dana bottleneck on Auth), issue-index linkage (`PROJ-142` carry-over, blocked-issue entries), Ravi-first resolver ranking, exact idempotency across re-seeds. Phase 4 stub tests in `admin.test.ts` + Phase 6 admin delegate test updated to the real seeder.
+- Coverage gates ✅: engine **100%** (detector exercised, not modified); api ≥85 (93.4 stmts); storage **100%** stmts. `src/demo/**` ungated like actions.
+- `pnpm build` ✅. Artifacts cleaned after.
+- `pnpm lint` ⚠️ still blocked by pre-existing missing `eslint.config.js`/`.prettierrc` (unchanged — not claimed passing). `forge lint`/`forge deploy` still blocked (Node ^24.22.1+ required vs local 24.6.0, placeholder `app.id`) — the full demo path (seed → scanner → agent) is test-verified but not live-verified.
+
+### Next
+Nothing in the MVP roadmap remains. Remaining before submission: create `eslint.config.js`/`.prettierrc`, run `forge lint` + deploy with a real `app.id` on Node ^24.22.1+, and live-verify the three documented transport assumptions (Teamwork Graph method/envelopes, `?accountId=` user endpoint, story-points field id) plus Custom UI invoke wiring.

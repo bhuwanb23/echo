@@ -82,17 +82,13 @@ describe('adminPage resolver', () => {
     expect(out).toMatchObject({ updatedConfig: { teamId: 'board-9', sprintLookback: 6 } })
   })
 
-  it('seedDemoData delegate returns the honest Phase 7 stub zeros', async () => {
+  it('seedDemoData delegate runs the real Phase 7 seeder', async () => {
     const methods = createAdminPageMethods({
       storage: createForgeStorage(new FakeStorageClient()),
       transport: makeTransport(),
     })
-    await expect(methods.seedDemoData({ confirm: true })).resolves.toEqual({
-      success: false,
-      teamsSeeded: 0,
-      sprintsSeeded: 0,
-      patternsGenerated: 0,
-    })
+    const out = await methods.seedDemoData({ confirm: true })
+    expect(out).toMatchObject({ success: true, teamsSeeded: 3, sprintsSeeded: 24 })
   })
 
   it('clearData delegate clears seeded data', async () => {

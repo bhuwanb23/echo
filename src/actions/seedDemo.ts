@@ -1,16 +1,22 @@
 import { z } from 'zod'
 
+import { buildDemoResolverIndex, buildDemoTeams } from '../demo/seedData.js'
+import { computeTeamHealth } from '../engine/healthScore.js'
+import { detectPatterns } from '../engine/patternDetector.js'
 import type { HandlerEvent } from '../types/index.js'
 
-import { parsePayload, resolveDeps } from './shared.js'
+import { enrichIssueIndex, parsePayload, registerTeam, resolveDeps } from './shared.js'
 import type { ActionDeps } from './shared.js'
 
 /**
- * Action 10 (§4.2): demo seeder entry point.
- * Phase 4 stub: the demo seeder itself lands in Phase 7, so this handler
- * validates the confirmation flag and honestly reports success=false with
- * zero counts rather than pretending data was seeded. Phase 7 replaces the
- * body; the input/output contract stays as specified.
+ * Action 10 (§4.2) + Phase 7 seeder: pre-populates Forge Storage with
+ * deterministic synthetic demo data (3 teams × 8 sprints). Writes go through
+ * the production storage wrapper only — this handler never touches the Jira
+ * transport, so seeding is reproducible offline in seconds. Patterns are
+ * produced by the real detector over the synthetic snapshots; the org
+ * resolver index is hand-authored (see src/demo/seedData.ts).
+ * Re-seeding overwrites the same keys idempotently; other teams' data is
+ * left untouched.
  */
 
 export const SeedDemoDataInputSchema = z.object({
@@ -30,7 +36,6 @@ export function createSeedDemoDataHandler(depsInput?: Partial<ActionDeps>) {
   const deps = resolveDeps(depsInput)
   return async (event: HandlerEvent): Promise<SeedDemoDataOutput> => {
     const input = parsePayload(SeedDemoDataInputSchema, event)
-    void deps
     if (!input.confirm) {
       return SeedDemoDataOutputSchema.parse({
         success: false,
@@ -39,12 +44,52 @@ export function createSeedDemoDataHandler(depsInput?: Partial<ActionDeps>) {
         patternsGenerated: 0,
       })
     }
-    // TODO(Phase 7): run the demo seeder (3 teams × 8 sprints, all patterns).
+
+    const nowIso = deps.nowIso()
+    const teams = buildDemoTeams()
+    let sprintsSeeded = 0
+    let patternsGenerated = 0
+
+    for (const team of teams) {
+      const { config } = team
+      await deps.storage.setConfig(config.teamId, config)
+      await registerTeam(deps.storage, config.teamId, team.teamName)
+      for (const snapshot of team.snapshots) {
+        await deps.storage.setSnapshot(config.teamId, snapshot.sprintId, snapshot)
+        sprintsSeeded++
+      }
+      if (team.retroActions.length > 0) {
+        await deps.storage.setRetroActions(config.teamId, team.retroActions)
+      }
+
+      // Pattern history from per-sprint detector prefixes; latest = full run.
+      let latestPatterns: ReturnType<typeof detectPatterns> = []
+      for (let i = 0; i < team.snapshots.length; i++) {
+        const prefix = team.snapshots.slice(0, i + 1)
+        const patterns = detectPatterns(prefix, config, team.retroActions, nowIso)
+        const current = team.snapshots[i]
+        if (current !== undefined) {
+          await deps.storage.setPatternHistory(config.teamId, current.sprintId, patterns)
+          await enrichIssueIndex(deps.storage, current, patterns, config)
+        }
+        latestPatterns = patterns
+      }
+      await deps.storage.setLatestPatterns(config.teamId, latestPatterns)
+      patternsGenerated += latestPatterns.length
+
+      await deps.storage.setLatestHealth(
+        config.teamId,
+        computeTeamHealth(config.teamId, latestPatterns, nowIso),
+      )
+    }
+
+    await deps.storage.setResolverIndex(buildDemoResolverIndex())
+
     return SeedDemoDataOutputSchema.parse({
-      success: false,
-      teamsSeeded: 0,
-      sprintsSeeded: 0,
-      patternsGenerated: 0,
+      success: true,
+      teamsSeeded: teams.length,
+      sprintsSeeded,
+      patternsGenerated,
     })
   }
 }

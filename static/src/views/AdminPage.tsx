@@ -159,7 +159,7 @@ export function AdminPage(): React.JSX.Element {
         setMessage(
           result.success
             ? `Seeded ${result.teamsSeeded} team(s), ${result.sprintsSeeded} sprint(s), ${result.patternsGenerated} pattern(s).`
-            : 'Demo seeder is not available yet (Phase 7) — nothing was seeded.',
+            : 'Seeding reported that no data was written.',
         )
         return refresh()
       })
@@ -380,8 +380,8 @@ export function AdminPage(): React.JSX.Element {
           }}
         />
         <div className="echo-muted" style={{ marginTop: 6 }}>
-          Seeding stays inert until the Phase 7 seeder lands — ECHO says so rather than
-          pretending it worked.
+          Seeding writes deterministic demo teams (Horizon Squad, Auth Squad, Falcon Squad)
+          directly to storage — no Jira API calls. Re-seeding overwrites the demo data.
         </div>
       </Section>
 
